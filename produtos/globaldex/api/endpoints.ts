@@ -1,6 +1,10 @@
 import type { Endpoint } from '../../../core/http/ApiMock';
 
-/** Endpoints do back da GlobalDex usados pelos fluxos automatizados (F01, F07, F08, F10, F12). */
+/** Cabeçalho que diz em qual conta (Central ou Nominal) a request vale (F06). */
+export const CABECALHO_DA_CONTA = 'x-account-context';
+export const CONTEXTO_DA_CONTA = { central: 'wallet', nominal: 'nominal' } as const;
+
+/** Endpoints do back da GlobalDex usados pelos fluxos automatizados. */
 export const API = {
   configuracaoDoSistema: { metodo: 'GET', caminho: '/system-settings/current' },
   loginDisponivel: { metodo: 'GET', caminho: '/feature-availability/login' },

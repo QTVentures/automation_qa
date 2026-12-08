@@ -23,13 +23,26 @@ export const CONTA_SIMULADA = {
 } as const;
 
 class UsuarioBuilder {
-  private dados = {
+  private dados: {
+    id: string;
+    name: string;
+    email: string;
+    status: string;
+    two_factor_enabled: boolean;
+    central_account_enabled?: boolean;
+  } = {
     id: 'usr_qa_001',
     name: 'QA Automação',
     email: CONTA_SIMULADA.email,
     status: 'ACTIVE',
     two_factor_enabled: true,
   };
+
+  /** Cliente com Conta Central liberada, além da Nominal (pré-condição do F06). */
+  comContaCentral(): this {
+    this.dados.central_account_enabled = true;
+    return this;
+  }
 
   semDoisFatores(): this {
     this.dados.two_factor_enabled = false;
@@ -93,6 +106,9 @@ export const umSaldo = (reais: number, contexto = 'CENTRAL') => ({ context: cont
 
 /** GET /nominal/onboarding/status: o front libera Pix e pagamentos com status ACTIVE (ou BLOCKED). */
 export const umOnboardingConcluido = () => ({ status: 'ACTIVE' });
+
+/** `GET /nominal/onboarding/status` (F06: ACTIVE libera a Nominal no seletor). */
+export const umStatusNominal = (status: 'ACTIVE' | 'PENDING' = 'ACTIVE') => ({ status });
 
 export const umaTarifa = (valor: number, tarifa: number) => ({
   amount: valor,
