@@ -1,0 +1,66 @@
+name: E2E (Playwright)
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+  schedule:
+    # Regressivo noturno: 02:17 em São Paulo (05:17 UTC).
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: 'Filtro de tags (ex.: @smoke, @globaldex)'
+        required: false
+        default: '@regressivo'
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Credenciais vêm dos secrets do repositório (Settings > Secrets and variables > Actions),
+    # com os mesmos nomes do .env.example. Produto/perfil sem secret é pulado.
+    env:
+      BRCPIX_BASE_URL: ${{ vars.BRCPIX_BASE_URL || 'https://brcpix.to' }}
+      BRCPIX_PADRAO_EMAIL: ${{ secrets.BRCPIX_PADRAO_EMAIL }}
+      BRCPIX_PADRAO_SENHA: ${{ secrets.BRCPIX_PADRAO_SENHA }}
+      GLOBALDEX_BASE_URL: ${{ vars.GLOBALDEX_BASE_URL || 'https://banking.globaldex.io' }}
+      GLOBALDEX_API_URL: ${{ vars.GLOBALDEX_API_URL }}
+      GLOBALDEX_PADRAO_EMAIL: ${{ secrets.GLOBALDEX_PADRAO_EMAIL }}
+      GLOBALDEX_PADRAO_SENHA: ${{ secrets.GLOBALDEX_PADRAO_SENHA }}
+      GLOBALDEX_PADRAO_TOTP_SECRET: ${{ secrets.GLOBALDEX_PADRAO_TOTP_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npx playwright install --with-deps chromium
+      - name: Testes da base (core)
+        run: npx playwright test --project=core
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: resultado/core.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/core
+      - name: Testes dos produtos
+        # Roda mesmo se a base falhar, para o relatório trazer os dois resultados.
+        if: ${{ !cancelled() }}
+        run: npx playwright test --grep "${{ github.event.inputs.grep || '@regressivo' }}"
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: resultado/produtos.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/produtos
+      - name: Relatório HTML
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: relatorio-playwright
+          path: playwright-report/
+          retention-days: 14
+      - name: Resultado em JSON (lido pelo relatório do regressivo no Linear)
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: resultado-json
+          path: resultado/
+          retention-days: 30

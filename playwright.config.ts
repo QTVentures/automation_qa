@@ -13,8 +13,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 4 : undefined,
+  // No CI, o JSON (arquivo definido por PLAYWRIGHT_JSON_OUTPUT_FILE no workflow)
+  // alimenta o relatório do regressivo no Linear.
   reporter: process.env.CI
-    ? [['github'], ['html', { open: 'never' }]]
+    ? [['github'], ['html', { open: 'never' }], ['json']]
     : [['list'], ['html', { open: 'never' }]],
   expect: { timeout: 10_000 },
   use: {
