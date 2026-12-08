@@ -174,3 +174,59 @@ Os geradores de dados ficam em `core/dados/`: `brCodeEstatico`, `brCodeDinamico`
 - A consulta `/pix/preview` recebe os dados do recebedor na raiz e em `details` (os cards citam os dois); confirmar o formato real.
 - Conferir se `/pay/pix-code` abre direto pela URL (no app, chega-se por "Digitar código" no leitor de QR).
 - Pedir `data-testid` para os campos de código 2FA e de valor do PIX.
+
+## Verticos
+
+ERP financeiro (VerticoSys). Testes contra o ambiente de desenvolvimento real (`https://v2-dev.verticosys.com`), logados com `VERTICOS_ADMIN_*`.
+
+Plano: **Plano de Testes - Verticos** (Notion, Documenta), v2.0 com 219 casos; anexo v1.0 com os casos VTC-xx. Regressões: épicos **QTV-1777** e **QTV-2248**. Specs de referência: QTV-1761 (login), QTV-1787 e QTV-2015 (Dashboard), QTV-578 (Conciliação), QTV-1858 (Perfis de Rateio).
+
+O v2-dev é **compartilhado** e ainda não há API para criar e limpar massa (dúvida D-12). Por isso esta suíte só tem testes de **leitura, navegação e validação de formulário que não gravam dados**: os formulários são abertos e validados, mas nunca salvos.
+
+```bash
+npm run test:verticos                                  # suíte toda
+npx playwright test --project=verticos --grep @smoke   # caminhos felizes críticos
+```
+
+### Credenciais
+
+```
+VERTICOS_BASE_URL=https://v2-dev.verticosys.com   # opcional
+VERTICOS_ADMIN_EMAIL=
+VERTICOS_ADMIN_SENHA=
+VERTICOS_ADMIN_TOTP_SECRET=                      # opcional, só se a conta tiver 2FA
+VERTICOS_GERENTE_COBRANCA_EMAIL=                 # perfil Gerente de Cobrança
+VERTICOS_GERENTE_COBRANCA_SENHA=
+```
+
+Perfis com conta de teste: `ADMIN` (usado pela suíte) e `GERENTE_COBRANCA` (reservado para os testes de permissão da próxima leva), declarados em `PERFIS_VERTICOS` no `produto.ts`. Sem as variáveis, o projeto `verticos` é pulado com aviso. No CI, cadastre os secrets `VERTICOS_ADMIN_EMAIL`, `VERTICOS_ADMIN_SENHA` (e `VERTICOS_ADMIN_TOTP_SECRET`, se houver) e, se quiser outro ambiente, a variável `VERTICOS_BASE_URL`. A conta precisa ver as quatro abas do Dashboard (perfil Admin, QTV-2015) e o menu Plataforma.
+
+| Caso | Card | Spec | Situação |
+| -- | -- | -- | -- |
+| LOG-001, LOG-002, LOG-003 | VTC-01 · QTV-1761, QTV-2014 | `login/login.spec.ts` | Escrito, aguarda conta |
+| TRV-007 (sem login, 12 rotas) | — | `acesso/acesso-sem-sessao.spec.ts` | Escrito, aguarda conta |
+| DSH-001, DSH-002 | VTC-18 · QTV-1787 | `dashboard/dashboard.spec.ts` | Escrito, aguarda conta |
+| COB-001 | VTC-06 · QTV-1821 (concluído) | `cobrancas/cobrancas.spec.ts` | Escrito, aguarda conta |
+| CON-001, CON-004 | VTC-14 · QTV-578, QTV-1779, QTV-2267 (concluídos) | `conciliacao/conciliacao.spec.ts` | Escrito, aguarda conta |
+| ENT-006 (só validação, sem salvar) | QTV-2249 (prints) | `lancamentos/entradas.spec.ts` | Escrito, aguarda conta |
+| SAI-001 (só validação, sem salvar) | QTV-2347 (prints) | `lancamentos/saidas.spec.ts` | Escrito, aguarda conta |
+| SAI-005 (perfil sem 100% não salva) | VTC-39 · QTV-1858 | `lancamentos/saidas.spec.ts` | Escrito, aguarda conta |
+| FAT-003 (P3, regressão de layout verificável por cor) | VTC-42 · QTV-1782 (concluído) | `plataforma/planos.spec.ts` | Escrito, aguarda conta |
+| DSH-007, DSH-008 | QTV-1787 | — | Próxima leva: precisa ver o date range picker e o eixo do gráfico no app |
+| CON-009 | QTV-578 | — | Próxima leva: precisa de extrato processado sem match (massa) |
+| PRE-002, PRE-003 | QTV-1818, QTV-1820 | — | Próxima leva: o wizard exige preencher etapas 1 e 2 (selects não vistos) |
+| ENT-001, SAI-001 (salvar), SAI-006, COB-004, PRE-001, PRE-008, CAD-001, IMP-002 e demais que criam dados | — | — | Próxima leva: precisa de massa e limpeza (D-12) |
+| TRV-007 (logado sem permissão), DSH-015, HDR-001, ACE-* | QTV-2015 | — | Próxima leva: um usuário por perfil |
+
+Nenhum teste está em `test.fail`: todos os cards de regressão usados (QTV-1779, 1782, 1821, 2267 e os demais do QTV-1777) estão concluídos.
+
+### Pendências da Verticos
+
+- **Primeira execução** com a conta de teste para ajustar localizadores. Nada desta suíte rodou contra o app ainda (o v2-dev não é acessível do ambiente onde foi escrita).
+- **Textos a conferir no app** (vieram só do Figma do QTV-2014, dúvida D-04): "E-mail ou senha incorretos. Confira seus dados e tente novamente.", "Informe o e-mail corporativo." e "Informe sua senha.". Se o login usar validação nativa do navegador, o LOG-003 precisa mudar.
+- **Conferir no app**: se as abas (Dashboard, Cobranças, gaveta de lançamento) usam `role="tab"` com `aria-selected` (o COB-001 depende disso); se os rótulos dos campos estão ligados aos inputs (`getByLabel`); o nome acessível dos toggles "Habilitar rateio por categoria / centro de custo"; o texto do botão do modal de perfil ("Salvar Perfil" ou "Salvar"); se "Próximo" bloqueia o avanço com obrigatórios vazios e qual mensagem aparece; o rótulo do upload do extrato na Conciliação e a mensagem ao importar sem preencher (QTV-2267).
+- **2FA**: a tela de código da Verticos não foi vista; o `auth.setup.ts` preenche o primeiro campo de texto com o código do `TOTP_SECRET`. Confirmar quando houver conta com 2FA.
+- **data-testid a pedir**: abas do Dashboard e de Cobranças, KPIs do Dashboard, filtro de período, cartões de tipo da Conciliação, campos obrigatórios das gavetas de Entradas e Saídas, toggle de rateio e badges de Planos.
+- **Dúvidas do plano que bloqueiam**: D-04 (mensagens exatas), D-03 (matriz de perfis, para TRV-007 logado), D-12 (massa e limpeza no v2-dev), D-05 (fuso, para SAI-004/ENT-003/TRV-001).
+- **Cards "Waiting Deploy"** (QTV-2347, 2250, 2254, 2258, 2249, 2252, 2253): quando os casos ligados a eles (SAI-002, ENT-002, DSH-017, DSH-018, ENT-003, SAI-003, CPG-001) forem automatizados, conferir se o deploy saiu antes de decidir por `test.fail`. QTV-2251 e QTV-2260 estão em "Revision required" (abertos).
+- O LOG-002 erra a senha da conta de teste uma vez por execução; confirmar o limite de tentativas (rate limiting do QTV-1765) para não bloquear a conta no regressivo noturno.
