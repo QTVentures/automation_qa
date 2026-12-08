@@ -25,7 +25,8 @@ jobs:
       BRCPIX_PADRAO_EMAIL: ${{ secrets.BRCPIX_PADRAO_EMAIL }}
       BRCPIX_PADRAO_SENHA: ${{ secrets.BRCPIX_PADRAO_SENHA }}
       GLOBALDEX_BASE_URL: ${{ vars.GLOBALDEX_BASE_URL || 'https://banking.globaldex.io' }}
-      GLOBALDEX_API_URL: ${{ vars.GLOBALDEX_API_URL }}
+      # Com o host da API, chamadas que um teste não simulou são bloqueadas e listadas no erro.
+      GLOBALDEX_API_URL: ${{ vars.GLOBALDEX_API_URL || 'https://api.globaldex.io' }}
       GLOBALDEX_PADRAO_EMAIL: ${{ secrets.GLOBALDEX_PADRAO_EMAIL }}
       GLOBALDEX_PADRAO_SENHA: ${{ secrets.GLOBALDEX_PADRAO_SENHA }}
       GLOBALDEX_PADRAO_TOTP_SECRET: ${{ secrets.GLOBALDEX_PADRAO_TOTP_SECRET }}
