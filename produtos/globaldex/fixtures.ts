@@ -1,6 +1,7 @@
 import { test as base, expect } from '@playwright/test';
 import { ApiMock } from '../../core/http/ApiMock';
 import { SEM_SESSAO } from '../../core/auth/sessao';
+import { RegistroDeRede } from '../../core/diagnostico/RegistroDeRede';
 import { BackendSimulado } from './api/BackendSimulado';
 import { GLOBALDEX_API_URL } from './produto';
 import { EntrarPage } from './pages/EntrarPage';
@@ -50,10 +51,12 @@ export const testComPaginas = base.extend<Omit<FixturesGlobaldex, 'api' | 'backe
  */
 export const test = testComPaginas.extend<Pick<FixturesGlobaldex, 'api' | 'backend'>>({
   storageState: async ({}, use) => use(SEM_SESSAO),
-  api: async ({ page }, use) => {
+  api: async ({ page }, use, info) => {
+    const registro = new RegistroDeRede(page);
     const api = new ApiMock(page, GLOBALDEX_API_URL);
     await api.iniciar();
     await use(api);
+    await registro.salvarSeFalhou(info);
     expect(api.chamadasNaoSimuladas, 'Chamadas de API que o teste não simulou').toEqual([]);
   },
   backend: async ({ api }, use) => {

@@ -61,9 +61,16 @@ jobs:
         # salva em cada falha, para diagnosticar pelo log sem baixar artefatos.
         if: ${{ failure() }}
         run: |
-          find test-results -name error-context.md -not -path '*retry*' | sort | head -12 | while read -r arquivo; do
-            echo "::group::$(dirname "$arquivo" | xargs basename)"
-            head -n 80 "$arquivo"
+          find test-results -mindepth 1 -maxdepth 1 -type d -not -name '*retry*' | sort | head -12 | while read -r pasta; do
+            echo "::group::$(basename "$pasta")"
+            if [ -f "$pasta/error-context.md" ]; then
+              echo "--- tela no momento da falha"
+              sed -n '/^# Page snapshot/,/^# Test source/p' "$pasta/error-context.md" | head -n 120
+            fi
+            if [ -f "$pasta/chamadas-api.txt" ]; then
+              echo "--- chamadas de API feitas pela página"
+              head -n 40 "$pasta/chamadas-api.txt"
+            fi
             echo "::endgroup::"
           done
       - name: Relatório HTML
