@@ -40,11 +40,27 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Testes da base (core)
         run: npx playwright test --project=core
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: resultado/core.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/core
       - name: Testes dos produtos
+        # Roda mesmo se a base falhar, para o relatório trazer os dois resultados.
+        if: ${{ !cancelled() }}
         run: npx playwright test --grep "${{ github.event.inputs.grep || '@regressivo' }}"
-      - uses: actions/upload-artifact@v4
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: resultado/produtos.json
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/produtos
+      - name: Relatório HTML
+        uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: relatorio-playwright
           path: playwright-report/
           retention-days: 14
+      - name: Resultado em JSON (lido pelo relatório do regressivo no Linear)
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: resultado-json
+          path: resultado/
+          retention-days: 30
