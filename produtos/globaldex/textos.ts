@@ -86,6 +86,12 @@ export const TEXTOS = {
     botaoConcluir: 'Concluir',
   },
 
+  /** Tutorial de boas-vindas depois do primeiro login (textos do código do front). */
+  tutorial: {
+    titulo: 'Boas-vindas à sua conta global',
+    pular: 'Pular tutorial',
+  },
+
   /** F08 · GDX-1109 */
   copiaECola: {
     titulo: 'Pagar PIX',

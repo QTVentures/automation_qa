@@ -4,6 +4,7 @@ import { SEM_SESSAO } from '../../core/auth/sessao';
 import { RegistroDeRede } from '../../core/diagnostico/RegistroDeRede';
 import { BackendSimulado } from './api/BackendSimulado';
 import { GLOBALDEX_API_URL } from './produto';
+import { TEXTOS } from './textos';
 import { EntrarPage } from './pages/EntrarPage';
 import { DoisFatoresPage } from './pages/DoisFatoresPage';
 import { EnviarPixPage } from './pages/pix/EnviarPixPage';
@@ -32,6 +33,12 @@ type FixturesGlobaldex = {
 
 /** Páginas da GlobalDex, comuns às suítes "mock" e "stage". */
 export const testComPaginas = base.extend<Omit<FixturesGlobaldex, 'api' | 'backend'>>({
+  // O tutorial de boas-vindas ("Pular tutorial") pode aparecer sobre qualquer
+  // tela depois do login: o Playwright o fecha sempre que ele atrapalhar uma ação.
+  page: async ({ page }, use) => {
+    await page.addLocatorHandler(page.getByRole('button', { name: TEXTOS.tutorial.pular }), (botao) => botao.click());
+    await use(page);
+  },
   entrarPage: async ({ page }, use) => use(new EntrarPage(page)),
   doisFatoresPage: async ({ page }, use) => use(new DoisFatoresPage(page)),
   enviarPixPage: async ({ page }, use) => use(new EnviarPixPage(page)),

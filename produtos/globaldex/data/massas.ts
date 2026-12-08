@@ -88,7 +88,11 @@ class RecebedorBuilder {
 export const umUsuario = () => new UsuarioBuilder();
 export const umRecebedor = () => new RecebedorBuilder();
 
-export const umSaldo = (reais: number) => ({ balance: reais, available: reais });
+/** GET /account/balance: o front lê { context, balance (em reais), provider }. */
+export const umSaldo = (reais: number, contexto = 'CENTRAL') => ({ context: contexto, balance: reais, provider: 'MOCK' });
+
+/** GET /nominal/onboarding/status: o front libera Pix e pagamentos com status ACTIVE (ou BLOCKED). */
+export const umOnboardingConcluido = () => ({ status: 'ACTIVE' });
 
 export const umaTarifa = (valor: number, tarifa: number) => ({
   amount: valor,

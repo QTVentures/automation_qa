@@ -57,7 +57,7 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_FILE: resultado/produtos.json
           # Termos procurados no código do front quando um teste quebra com erro
           # de JavaScript (diagnóstico de formato de resposta). Vazio desliga.
-          DIAGNOSTICO_TERMOS: ${{ vars.DIAGNOSTICO_TERMOS || 'Conclua a abertura,status/kyc,onboarding/status,users/logged,account/balance,Pular tutorial,two_factor_enabled' }}
+          DIAGNOSTICO_TERMOS: ${{ vars.DIAGNOSTICO_TERMOS || '/pix/preview,/pix/fee-quote,/pix/pay,/bank-slip/verify,/bank-slip/payment,/merchant/nickname,/invoices/info,/invoices/my-limits,/pix-contact/me' }}
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/produtos
       - name: Tela no momento das falhas
         # Imprime o retrato da página (árvore de acessibilidade) que o Playwright
