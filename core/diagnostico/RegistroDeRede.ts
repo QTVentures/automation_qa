@@ -108,12 +108,14 @@ export class RegistroDeRede {
   }
 
   /**
-   * Procura termos (ex.: 'getInvoices', '/pix/fee-quote') no arquivo do front
-   * apontado pelo primeiro erro de JavaScript e devolve o código em volta de
-   * cada ocorrência. Os termos vêm de DIAGNOSTICO_TERMOS (separados por vírgula).
+   * Procura termos (ex.: 'getInvoices', '/pix/fee-quote') no código do front
+   * e devolve o código em volta de cada ocorrência. Usa o arquivo do primeiro
+   * erro de JavaScript ou, sem erro, o maior script carregado pela página.
+   * Os termos vêm de DIAGNOSTICO_TERMOS (separados por vírgula).
    */
   async trechosDoFront(termos: readonly string[], contexto = 350, maximoPorTermo = 2): Promise<string> {
-    const arquivo = this.pilhasDeErro[0]?.match(/(https?:\/\/[^\s)]+\.js):\d+:\d+/)?.[1];
+    const arquivo =
+      this.pilhasDeErro[0]?.match(/(https?:\/\/[^\s)]+\.js):\d+:\d+/)?.[1] ?? (await this.scriptPrincipal());
     if (!arquivo || termos.length === 0) return '';
     let codigo: string;
     try {
@@ -131,6 +133,15 @@ export class RegistroDeRede {
       if (codigo.indexOf(termo) < 0) blocos.push(`=== ${termo}: não encontrado`);
     }
     return blocos.join('\n');
+  }
+
+  /** Endereço do primeiro script da página (o bundle principal em apps Vite/React). */
+  private async scriptPrincipal(): Promise<string | undefined> {
+    return this.page
+      .locator('script[src]')
+      .evaluateAll((scripts) => scripts.map((s) => (s as HTMLScriptElement).src))
+      .then((enderecos) => enderecos.find((e) => e.endsWith('.js')))
+      .catch(() => undefined);
   }
 
   /** Grava diagnostico.txt na pasta do teste quando o resultado não foi o esperado. */
