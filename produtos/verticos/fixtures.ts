@@ -1,5 +1,6 @@
 import { test as base, expect } from '@playwright/test';
 import { credenciaisDe, type Credenciais } from '../../core/config/credenciais';
+import { PERFIS_VERTICOS } from './produto';
 import { CobrancasPage } from './pages/CobrancasPage';
 import { ConciliacaoPage } from './pages/ConciliacaoPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -22,7 +23,7 @@ type FixturesVerticos = {
 
 /** Specs da Verticos: já começam logadas (sessão do projeto) e recebem as páginas prontas. */
 export const test = base.extend<FixturesVerticos>({
-  conta: async ({}, use) => use(credenciaisDe('verticos')),
+  conta: async ({}, use) => use(credenciaisDe('verticos', PERFIS_VERTICOS.admin)),
   cobrancasPage: async ({ page }, use) => use(new CobrancasPage(page)),
   conciliacaoPage: async ({ page }, use) => use(new ConciliacaoPage(page)),
   dashboardPage: async ({ page }, use) => use(new DashboardPage(page)),

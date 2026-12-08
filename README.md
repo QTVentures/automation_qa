@@ -177,7 +177,7 @@ Os geradores de dados ficam em `core/dados/`: `brCodeEstatico`, `brCodeDinamico`
 
 ## Verticos
 
-ERP financeiro (VerticoSys). Testes contra o ambiente de desenvolvimento real (`https://v2-dev.verticosys.com`), logados com `VERTICOS_PADRAO_*`.
+ERP financeiro (VerticoSys). Testes contra o ambiente de desenvolvimento real (`https://v2-dev.verticosys.com`), logados com `VERTICOS_ADMIN_*`.
 
 Plano: **Plano de Testes - Verticos** (Notion, Documenta), v2.0 com 219 casos; anexo v1.0 com os casos VTC-xx. Regressões: épicos **QTV-1777** e **QTV-2248**. Specs de referência: QTV-1761 (login), QTV-1787 e QTV-2015 (Dashboard), QTV-578 (Conciliação), QTV-1858 (Perfis de Rateio).
 
@@ -192,12 +192,14 @@ npx playwright test --project=verticos --grep @smoke   # caminhos felizes críti
 
 ```
 VERTICOS_BASE_URL=https://v2-dev.verticosys.com   # opcional
-VERTICOS_PADRAO_EMAIL=
-VERTICOS_PADRAO_SENHA=
-VERTICOS_PADRAO_TOTP_SECRET=                      # opcional, só se a conta tiver 2FA
+VERTICOS_ADMIN_EMAIL=
+VERTICOS_ADMIN_SENHA=
+VERTICOS_ADMIN_TOTP_SECRET=                      # opcional, só se a conta tiver 2FA
+VERTICOS_GERENTE_COBRANCA_EMAIL=                 # perfil Gerente de Cobrança
+VERTICOS_GERENTE_COBRANCA_SENHA=
 ```
 
-A conta de teste **ainda não está cadastrada** ("Links e usuários de teste", Notion). Sem as variáveis, o projeto `verticos` é pulado com aviso. No CI, cadastre os secrets `VERTICOS_PADRAO_EMAIL`, `VERTICOS_PADRAO_SENHA` (e `VERTICOS_PADRAO_TOTP_SECRET`, se houver) e, se quiser outro ambiente, a variável `VERTICOS_BASE_URL`. A conta precisa ver as quatro abas do Dashboard (perfil Admin, QTV-2015) e o menu Plataforma.
+Perfis com conta de teste: `ADMIN` (usado pela suíte) e `GERENTE_COBRANCA` (reservado para os testes de permissão da próxima leva), declarados em `PERFIS_VERTICOS` no `produto.ts`. Sem as variáveis, o projeto `verticos` é pulado com aviso. No CI, cadastre os secrets `VERTICOS_ADMIN_EMAIL`, `VERTICOS_ADMIN_SENHA` (e `VERTICOS_ADMIN_TOTP_SECRET`, se houver) e, se quiser outro ambiente, a variável `VERTICOS_BASE_URL`. A conta precisa ver as quatro abas do Dashboard (perfil Admin, QTV-2015) e o menu Plataforma.
 
 | Caso | Card | Spec | Situação |
 | -- | -- | -- | -- |
