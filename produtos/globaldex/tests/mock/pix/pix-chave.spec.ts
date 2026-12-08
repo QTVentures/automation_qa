@@ -89,6 +89,24 @@ test.describe('PIX por chave', { tag: ['@regressivo', '@globaldex', '@pix'] }, (
       });
     }
 
+    test('PIX-003: /pix/pay sem id da invoice não mostra "Pronto!" e leva ao extrato', async ({
+      enviarPixPage, valorPixPage, revisaoPixPage, resultadoPixPage, backend, page,
+    }) => {
+      // Bug aberto GDX-1101 (item 2): sem id UUID, o "Pronto!" sai sem buscar o status.
+      test.fail();
+      await backend.pagamentoAceitoSemId();
+      await backend.extratoCom([]);
+
+      await enviarPixPage.abrir();
+      await enviarPixPage.continuarComChave(RECEBEDOR.key);
+      await valorPixPage.revisarEnvioDe(VALOR_DO_PIX);
+      await revisaoPixPage.confirmarComCodigo(CONTA_SIMULADA.codigoDoisFatores);
+
+      await expect(page).toHaveURL(new RegExp(`${rotas.extrato}$`));
+      await expect(resultadoPixPage.pronto).toHaveCount(0);
+      await expect(resultadoPixPage.compartilharComprovante).toHaveCount(0);
+    });
+
     test('PIX-014: código 2FA errado avisa e continua na revisão', async ({
       enviarPixPage, valorPixPage, revisaoPixPage, resultadoPixPage, backend, page,
     }) => {
