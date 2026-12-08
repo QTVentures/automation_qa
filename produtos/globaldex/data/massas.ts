@@ -301,3 +301,21 @@ export const umaCobrancaGerada = (valor: number, codigo: string, id = umIdDeInvo
   qr_code_text: codigo,
   qr_code_image: QR_DE_TESTE,
 });
+
+// ---------- Devolução (estorno) de PIX recebido (F20) ----------
+
+/** Resposta de sucesso do `POST /pix/refund/:invoiceId` (formato a conferir com o back). */
+export const umEstornoSolicitado = (idDaInvoice: string) => ({ id: umIdDeInvoice(), invoice_id: idDaInvoice, status: 'REFUND_REQUESTED' });
+
+/**
+ * Recusas do estorno e a resposta de cada uma. O card só fixa o 409 do estorno
+ * repetido; status e `code` dos outros casos precisam ser conferidos com o back.
+ */
+export const RECUSAS_DE_ESTORNO = {
+  codigoErrado: { status: 401, code: 'INVALID_TWO_FACTOR_CODE' },
+  saldoInsuficiente: { status: 422, code: 'INSUFFICIENT_BALANCE' },
+  bancoRecusou: { status: 502, code: 'BANK_REJECTED' },
+  muitasTentativas: { status: 429, code: 'TOO_MANY_REQUESTS' },
+  jaRegistrado: { status: 409, code: 'REFUND_ALREADY_CREATED' },
+} as const;
+export type RecusaDeEstorno = keyof typeof RECUSAS_DE_ESTORNO;

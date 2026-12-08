@@ -32,6 +32,8 @@ export const TEXTOS = {
     cobrancaGerada: '/receive/pix/charge',
     cobrancas: '/receive/charges',
     extrato: '/statement',
+    /** + `/:invoiceId` */
+    estorno: '/statement/refund',
     /** + `/:id` */
     comprovante: '/statement/receipt',
   },
@@ -201,6 +203,33 @@ export const TEXTOS = {
     botaoCompartilhar: 'Compartilhar',
     comprovanteBaixado: 'Comprovante baixado',
     botaoReembolso: 'Reembolso',
+  },
+
+  /** F20 · GDX-1121 */
+  estorno: {
+    titulo: 'Estornar PIX',
+    pergunta: 'Quanto você quer estornar?',
+    disponivel: 'Disponível para estornar',
+    campoMensagem: 'Mensagem pro pagador (opcional)',
+    botaoContinuar: 'Continuar',
+    tituloConfirmacao: 'Confirme o estorno',
+    explicacaoConfirmacao: 'Esta ação devolve o dinheiro pro pagador. Autentique para liberar.',
+    /** O roteiro diz só "confirmar": as páginas procuram sem diferenciar maiúsculas. */
+    botaoConfirmar: 'confirmar',
+    estornoSolicitado: 'Estorno solicitado',
+    /** O roteiro corta a frase em "Pedido enviado ao banco…". */
+    pedidoEnviado: 'Pedido enviado ao banco',
+    valorZero: 'Informe um valor maior que zero.',
+    acimaDoDisponivel: 'Valor acima do disponível pra estornar.',
+    mensagemLonga: 'A mensagem pode ter no máximo 140 caracteres.',
+    codigoInvalido: 'Código inválido. Tenta de novo.',
+    semSegundoFator: 'Ative o 2FA ou cadastre uma passkey antes de estornar.',
+    saldoInsuficiente: 'Saldo insuficiente pra cobrir o estorno.',
+    bancoRecusou: 'O banco recusou o estorno. Tenta mais tarde.',
+    jaRegistrado: 'Estorno já registrado',
+    jaEstavaSendoEstornada: 'Essa fatura já estava sendo estornada.',
+    /** O roteiro corta a frase em "Muitas tentativas…". */
+    muitasTentativas: 'Muitas tentativas',
   },
 
   /** F11 · GDX-1112 (linhas do extrato e da Home) e F17 · GDX-1118 (tela do extrato) */

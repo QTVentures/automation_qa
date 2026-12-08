@@ -25,6 +25,8 @@ export const API = {
   pagarPix: { metodo: 'POST', caminho: '/pix/pay' },
   statusInvoice: { metodo: 'GET', caminho: '/invoices/info/:id' },
 
+  estornarPix: { metodo: 'POST', caminho: '/pix/refund/:invoiceId' },
+
   buscarArroba: { metodo: 'GET', caminho: '/merchant/nickname/:nickname' },
 
   validarBoleto: { metodo: 'POST', caminho: '/bank-slip/verify' },
