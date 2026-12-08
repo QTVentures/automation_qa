@@ -150,16 +150,30 @@ Plano: **Plano de Testes - Globadex** (Notion, Documenta), 240 casos. Roteiros: 
 | -- | -- | -- | -- |
 | LOG-001 a 008, LOG-010 | F01 · GDX-1098 | `mock/login/login.spec.ts` | Escrito |
 | PIX-001 a 006, 009, 010, 012 a 015 | F07 · GDX-1108 | `mock/pix/pix-chave.spec.ts` | Escrito |
+| PIX-003 (`/pix/pay` sem id) | F07 · GDX-1108 | `mock/pix/pix-chave.spec.ts` | `test.fail` — bug GDX-1101 (item 2) |
 | PIX-021, 023, 027 | F08 · GDX-1109 | `mock/pix/pix-copia-e-cola.spec.ts` | Escrito |
 | PIX-022 (recusa e dinâmico sem documento) | F08 · GDX-1109 | `mock/pix/pix-copia-e-cola.spec.ts` | `test.fail` — bug GDX-1096 |
 | PIX-029, 030, 031, 032 | F10 · GDX-1111 | `mock/pix/pix-arroba.spec.ts` | Escrito |
 | BOL-001, 003 a 008, 011, 013 | F12 · GDX-1113 | `mock/boleto/boleto.spec.ts` | Escrito |
 | BOL-009, BOL-010 | F12 · GDX-1113 | `mock/boleto/boleto.spec.ts` | `test.fail` — bug GDX-1097 |
+| CTA-001 a 005, 007 a 010 | F06 · GDX-1107 | `mock/conta/troca-de-conta.spec.ts` | Escrito |
+| CTA-012 | F06 · GDX-1107 | `mock/conta/troca-de-conta.spec.ts` | `test.fail` — bug GDX-1099 |
+| PIX-034, HOM-004 (celular e desktop) | F11 · GDX-1112 | `mock/extrato/pix-recusado.spec.ts` | Escrito |
+| PIX-036 | F11 · GDX-1112 | `mock/extrato/pix-recusado.spec.ts` | `test.fail` — bug GDX-1101 (item 1) |
+| REC-001, 002, 004, 005, 006 | F14 · GDX-1115 | `mock/receber/cobranca-pix.spec.ts` | Escrito |
+| EXT-001, 002, 003, 006, 007, 011 | F17 · GDX-1118 | `mock/extrato/extrato.spec.ts` | Escrito |
+| EXT-005 | F17 · GDX-1118 | `mock/extrato/extrato.spec.ts` | `test.fail` — bug GDX-1130 |
+| EXT-012, 015, 007, DEV-012 | F18 · GDX-1119 | `mock/extrato/comprovante.spec.ts` | Escrito |
+| DEV-001 a 011 | F20 · GDX-1121 | `mock/devolucao/estorno.spec.ts` | Escrito |
+| ENC-001, 002, 004, 006 a 010 | F26 · GDX-1127 | `mock/encerramento/encerramento.spec.ts` | Escrito |
+| ENC-003 | F26 · GDX-1127 | `mock/encerramento/encerramento.spec.ts` | `test.fail` — bug GDX-1131 |
 | LOG-001, TRV-005 (stage) | F01 | `stage/sessao.spec.ts` | Escrito |
 | PIX-007 | F07 | — | Manual: clipboard só no aparelho |
 | PIX-025, BOL-014 | F09, F13 | — | Parcial: câmera precisa de vídeo falso ou aparelho |
+| REC-003 | F14 | — | Pendente: troca para "Pago" depende do socket `INVOICE_PAID`, que o `ApiMock` não simula |
+| REC-015 | F16 (bug GDX-1100) | — | Pendente: não há endpoint de cancelar para o teste exigir |
+| CTA-006, CTA-011, EXT-004, EXT-008 a 010, EXT-014, ENC-005, ENC-011, ENC-012 | F06, F17, F18, F26 | — | Próxima leva (EXT-008 já coberto pela recarga no PIX-001 e no DEV-001) |
 | PIX-024, 033, BOL-002, 012, 015, 016 | F08, F10, F12 | — | Próxima leva |
-| Demais P0 (F06, F11, F14, F17, F18, F20, F26) | GDX-1095 | — | Próxima leva |
 
 Casos em `test.fail` **devem falhar** enquanto o bug estiver aberto. Quando o dev corrigir, o Playwright acusa "passou inesperadamente": aí é só tirar o `test.fail()` da spec.
 
@@ -174,3 +188,15 @@ Os geradores de dados ficam em `core/dados/`: `brCodeEstatico`, `brCodeDinamico`
 - A consulta `/pix/preview` recebe os dados do recebedor na raiz e em `details` (os cards citam os dois); confirmar o formato real.
 - Conferir se `/pay/pix-code` abre direto pela URL (no app, chega-se por "Digitar código" no leitor de QR).
 - Pedir `data-testid` para os campos de código 2FA e de valor do PIX.
+- **Ids de invoice em UUID**: o "Pronto!" só espera o status quando o `/pix/pay` devolve um UUID (GDX-1101). As massas passaram a usar UUID; confirmar o formato do id na Nominal e na SJ.
+- **Lote 2 (F06, F11, F14, F17, F18, F20, F26)** — conferir com o back ou o stage:
+  - Formato do `GET /invoices`: `data[].date` + `data[].transactions`, `page`, `totalPages`. As massas agrupam pela data UTC, como o back faz hoje (GDX-1130).
+  - Campos do movimento e do `GET /invoices/info/:id`: só `requested_amount`, `final_amount`, `created_at` e os status vêm dos cards. `type` (credit/debit), `method` (PIX, INTERNAL_TRANSFER, BANK_SLIP), `amount`, `fee`, `end_to_end_id` e `counterparty` são suposição. Status do recebimento já devolvido (`REFUNDED`) e da cobrança não paga (`PENDING`) também.
+  - Rótulo do status `IGNORED` no extrato (o teste confere só "PIX não enviado") e como o "Reembolso parcial" vem do back (o teste não cobre).
+  - F06: corpo do `/nominal/onboarding/status` (`{ status: 'ACTIVE' }`), campo `central_account_enabled` no `/users/logged`, resposta do `/account/balance` com a Nominal recusada (o mock usa 502 `PROVIDER_ERROR`), como fechar a folha "Escolha a conta" (o teste usa Esc) e qual instituição a revisão deve mostrar na Nominal (CTA-012 só exige que não seja a fixa do GDX-1099). O seletor depende de `VITE_CENTRAL_ACCOUNT_ENABLED` no build publicado.
+  - F14: resposta do `POST /invoices` (`id`, `amount`, `qr_code_text`, `qr_code_image`), endpoints que `/receive/charges` chama (REC-006) e suporte a socket no `ApiMock` para o REC-003.
+  - F17: texto do estado de erro do extrato (EXT-010, "conferir" no card); formato de `startDate` (o teste aceita qualquer data dos últimos 7 dias); se os filtros são botões ou abas.
+  - F18: não há caso próprio no plano para o comprovante de PIX recebido (ficou no EXT-012); nomes dos botões de copiar ID e e2e ("ID copiado" / "e2e copiado" não automatizados); download do comprovante no runner (D-14).
+  - F20: só o 409 do estorno repetido vem do card; status e `code` de código errado (401), saldo insuficiente (422), banco recusou (502) e rate limit (429) são suposição (`RECUSAS_DE_ESTORNO` em `data/massas.ts`); nome exato do botão "confirmar"; resposta de sucesso do `/pix/refund/:invoiceId`.
+  - F26: `status` do pedido aberto sem chave (o mock usa `OPEN`), corpo das respostas do `payout-key` e do `payout`, botão que envia a chave (o roteiro não diz: o teste usa Enter), nome do botão "confirmar" do código e o aviso de PENDING_REVIEW (ENC-009 cobre só o APPROVED). Comportamento sem pedido aberto (409) segue em aberto (D-10).
+  - Linhas do extrato e da Home, blocos do comprovante e campos de chave e código no encerramento são achados pela estrutura (`li`, `a`, `button`, ancestral do rótulo): pedir `data-testid`.
