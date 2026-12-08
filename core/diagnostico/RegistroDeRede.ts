@@ -21,6 +21,7 @@ export class RegistroDeRede {
   private readonly chamadas: Chamada[] = [];
   private readonly navegacoes: string[] = [];
   private readonly errosDoConsole: string[] = [];
+  private readonly pilhasDeErro: string[] = [];
   private readonly sockets = new Map<string, { abertos: number; fechados: number }>();
 
   constructor(private readonly page: Page) {
@@ -35,7 +36,10 @@ export class RegistroDeRede {
     page.on('console', (mensagem) => {
       if (mensagem.type() === 'error') this.errosDoConsole.push(mensagem.text().slice(0, 200));
     });
-    page.on('pageerror', (erro) => this.errosDoConsole.push(`[pageerror] ${erro.message.slice(0, 200)}`));
+    page.on('pageerror', (erro) => {
+      this.errosDoConsole.push(`[pageerror] ${erro.message.slice(0, 200)}`);
+      if (erro.stack) this.pilhasDeErro.push(erro.stack);
+    });
     page.on('websocket', (socket) => {
       const endereco = new URL(socket.url());
       const chave = `${endereco.host}${endereco.pathname}`;
@@ -81,6 +85,28 @@ export class RegistroDeRede {
     return prefixo + ultimas.join(' → ');
   }
 
+  /**
+   * Para o primeiro erro de JavaScript da página, baixa o arquivo do front
+   * apontado na pilha e devolve o trecho do código em volta da coluna do erro.
+   * Mostra, por exemplo, qual campo de uma resposta da API o app esperava.
+   */
+  async trechoDoErro(): Promise<string> {
+    const pilha = this.pilhasDeErro[0];
+    const local = pilha?.match(/(https?:\/\/[^\s)]+\.js):(\d+):(\d+)/);
+    if (!local) return '';
+    const [, arquivo, linha, coluna] = local;
+    try {
+      const resposta = await this.page.request.get(arquivo, { timeout: 10_000 });
+      const linhas = (await resposta.text()).split('\n');
+      const texto = linhas[Number(linha) - 1] ?? '';
+      const posicao = Number(coluna) - 1;
+      const trecho = texto.slice(Math.max(0, posicao - 500), posicao + 300);
+      return `${pilha.split('\n').slice(0, 4).join('\n')}\n--- código em ${new URL(arquivo).pathname}:${linha}:${coluna}\n${trecho}`;
+    } catch {
+      return `${pilha.split('\n').slice(0, 4).join('\n')}\n(não foi possível baixar ${arquivo})`;
+    }
+  }
+
   /** Grava diagnostico.txt na pasta do teste quando o resultado não foi o esperado. */
   async salvarSeFalhou(info: TestInfo): Promise<void> {
     if (info.status === info.expectedStatus) return;
@@ -101,6 +127,8 @@ export class RegistroDeRede {
       this.erros() || '(nenhum)',
       'Texto da tela:',
       textoDaTela,
+      'Trecho do código no primeiro erro de JavaScript:',
+      (await this.trechoDoErro()) || '(nenhum)',
     ].join('\n');
     await writeFile(info.outputPath('diagnostico.txt'), conteudo, 'utf8');
   }

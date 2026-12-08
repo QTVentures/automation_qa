@@ -69,7 +69,7 @@ jobs:
             fi
             if [ -f "$pasta/diagnostico.txt" ]; then
               echo "--- diagnóstico (URL, navegações, chamadas de API e texto da tela)"
-              head -n 80 "$pasta/diagnostico.txt"
+              head -n 120 "$pasta/diagnostico.txt"
             fi
             echo "::endgroup::"
           done
