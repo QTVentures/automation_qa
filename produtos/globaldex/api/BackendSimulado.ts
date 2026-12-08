@@ -15,6 +15,9 @@ import {
   umOnboardingConcluido,
   umaTarifa,
   umaCobrancaGerada,
+  umEstornoSolicitado,
+  RECUSAS_DE_ESTORNO,
+  type RecusaDeEstorno,
   umExtrato,
   type Movimento,
   type StatusDoPagamentoDeBoleto,
@@ -149,6 +152,17 @@ export class BackendSimulado {
 
   async geracaoDaCobrancaFalha(): Promise<void> {
     await this.api.simular(API.gerarCobranca, { status: 500, corpo: {} });
+  }
+
+  // ---------- Devolução (estorno) de PIX recebido (F20) ----------
+
+  async estornoAceito(): Promise<void> {
+    await this.api.simular(API.estornarPix, ({ url }) => ({ corpo: umEstornoSolicitado(idNaUrl(url)) }));
+  }
+
+  async estornoRecusado(motivo: RecusaDeEstorno): Promise<void> {
+    const { status, code } = RECUSAS_DE_ESTORNO[motivo];
+    await this.api.simular(API.estornarPix, { status, corpo: { code } });
   }
 
   // ---------- Login (F01) ----------

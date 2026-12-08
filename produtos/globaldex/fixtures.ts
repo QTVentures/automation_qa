@@ -20,6 +20,7 @@ import { ExtratoPage } from './pages/extrato/ExtratoPage';
 import { ComprovantePage } from './pages/extrato/ComprovantePage';
 import { PerfilPage } from './pages/conta/PerfilPage';
 import { CobrancaPixPage } from './pages/receber/CobrancaPixPage';
+import { EstornoPage } from './pages/devolucao/EstornoPage';
 
 type FixturesGlobaldex = {
   api: ApiMock;
@@ -39,6 +40,7 @@ type FixturesGlobaldex = {
   comprovantePage: ComprovantePage;
   perfilPage: PerfilPage;
   cobrancaPixPage: CobrancaPixPage;
+  estornoPage: EstornoPage;
 };
 
 /** Páginas da GlobalDex, comuns às suítes "mock" e "stage". */
@@ -64,6 +66,7 @@ export const testComPaginas = base.extend<Omit<FixturesGlobaldex, 'api' | 'backe
   comprovantePage: async ({ page }, use) => use(new ComprovantePage(page)),
   perfilPage: async ({ page }, use) => use(new PerfilPage(page)),
   cobrancaPixPage: async ({ page }, use) => use(new CobrancaPixPage(page)),
+  estornoPage: async ({ page }, use) => use(new EstornoPage(page)),
 });
 
 /**
