@@ -11,15 +11,26 @@ import {
   umUsuario,
   umUsuarioPorArroba,
   umaInvoice,
-  umaListaPaginada,
   umOnboardingConcluido,
   umaTarifa,
+  umExtrato,
+  type Movimento,
   type StatusDoPagamentoDeBoleto,
   type StatusInvoice,
 } from '../data/massas';
 
 type Usuario = ReturnType<ReturnType<typeof umUsuario>['build']>;
 type Recebedor = ReturnType<ReturnType<typeof umRecebedor>['build']>;
+
+export interface OpcoesDaConta {
+  usuario?: Usuario;
+  saldo?: number;
+  /** Movimentos do extrato e da atividade recente da Home. */
+  movimentos?: Movimento[];
+}
+
+/** Id da invoice no fim da URL (`/invoices/info/:id`, `/pix/refund/:invoiceId`). */
+export const idNaUrl = (url: string) => new URL(url).pathname.split('/').at(-1)!;
 
 /**
  * Cenários do back da GlobalDex em linguagem de negócio (Facade sobre o ApiMock).
@@ -40,15 +51,30 @@ export class BackendSimulado {
    * Conta logada e liberada para operar. Formatos conferidos no código do front:
    * /users/logged traz balance (em reais) e status ACTIVE; a conta só sai do
    * aviso "Conclua a abertura da sua conta" com /nominal/onboarding/status
-   * em status ACTIVE.
+   * em status ACTIVE. /invoices (extrato) precisa de pagination.totalItems.
    */
-  async contaLogada({ usuario = umUsuario().build(), saldo = 100 }: { usuario?: Usuario; saldo?: number } = {}) {
+  async contaLogada({ usuario = umUsuario().build(), saldo = 100, movimentos = [] }: OpcoesDaConta = {}) {
     await this.api.simular(API.usuarioLogado, { corpo: { ...usuario, balance: saldo } });
     await this.api.simular(API.saldo, { corpo: umSaldo(saldo) });
-    await this.api.simular(API.invoices, { corpo: umaListaPaginada() });
+    await this.extratoCom(movimentos);
     await this.api.simular(API.limites, { corpo: {} });
     await this.api.simular(API.statusNominal, { corpo: umOnboardingConcluido() });
     await this.api.simular(API.atividadesDoNegocio, { corpo: [] });
+  }
+
+  // ---------- Extrato, Home e comprovante (F11, F17, F18) ----------
+
+  /** `GET /invoices` (extrato e atividade recente da Home) devolve estes movimentos. */
+  async extratoCom(movimentos: Movimento[]): Promise<void> {
+    await this.api.simular(API.invoices, { corpo: umExtrato(movimentos) });
+  }
+
+  /** `GET /invoices/info/:id` devolve o movimento do id pedido (404 para id desconhecido). */
+  async comprovantesDe(movimentos: Movimento[]): Promise<void> {
+    await this.api.simular(API.statusInvoice, ({ url }) => {
+      const movimento = movimentos.find((m) => m.id === idNaUrl(url));
+      return movimento ? { corpo: movimento } : { status: 404, corpo: { code: 'NOT_FOUND' } };
+    });
   }
 
   // ---------- Login (F01) ----------
@@ -111,6 +137,12 @@ export class BackendSimulado {
       API.statusInvoice,
       statusEmOrdem.map((status) => ({ corpo: umaInvoice(status) })),
     );
+  }
+
+  /** O /pix/pay aceita mas não devolve o id da invoice (GDX-1101, item 2). */
+  async pagamentoAceitoSemId(): Promise<void> {
+    const { id: _semId, ...pagamento } = umPagamentoAceito();
+    await this.api.simular(API.pagarPix, { corpo: pagamento });
   }
 
   async pagamentoRecusadoPorCodigoErrado(): Promise<void> {

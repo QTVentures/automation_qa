@@ -1,10 +1,8 @@
 import { expect, type Page } from '@playwright/test';
-import type { BackendSimulado } from '../api/BackendSimulado';
+import type { BackendSimulado, OpcoesDaConta } from '../api/BackendSimulado';
 import { EntrarPage } from '../pages/EntrarPage';
-import { CONTA_SIMULADA, umUsuario } from '../data/massas';
+import { CONTA_SIMULADA } from '../data/massas';
 import { TEXTOS } from '../textos';
-
-type Usuario = ReturnType<ReturnType<typeof umUsuario>['build']>;
 
 export const URL_DA_HOME = new RegExp(`${TEXTOS.rotas.home}$`);
 
@@ -15,7 +13,7 @@ export const URL_DA_HOME = new RegExp(`${TEXTOS.rotas.home}$`);
 export async function entrarNoApp(
   page: Page,
   backend: BackendSimulado,
-  opcoes: { usuario?: Usuario; saldo?: number } = {},
+  opcoes: OpcoesDaConta = {},
 ): Promise<void> {
   await backend.loginSemDoisFatores();
   await backend.contaLogada(opcoes);
