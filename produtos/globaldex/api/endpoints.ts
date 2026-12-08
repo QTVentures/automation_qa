@@ -27,6 +27,10 @@ export const API = {
 
   estornarPix: { metodo: 'POST', caminho: '/pix/refund/:invoiceId' },
 
+  pedidoDeEncerramento: { metodo: 'GET', caminho: '/account-closure/me' },
+  chaveDoEncerramento: { metodo: 'POST', caminho: '/account-closure/me/payout-key' },
+  saqueDoEncerramento: { metodo: 'POST', caminho: '/account-closure/me/payout' },
+
   buscarArroba: { metodo: 'GET', caminho: '/merchant/nickname/:nickname' },
 
   validarBoleto: { metodo: 'POST', caminho: '/bank-slip/verify' },

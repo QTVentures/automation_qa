@@ -27,6 +27,11 @@ export const TEXTOS = {
     revisaoBoleto: '/pay/boleto/review',
     sucessoBoleto: '/pay/boleto/success',
     perfil: '/profile',
+    /** Escondido do Perfil por decisão de produto: só abre pela URL (F26). */
+    encerramento: '/profile/close-account',
+    encerramentoSaldo: '/profile/close-account/balance',
+    encerramentoConfirmar: '/profile/close-account/confirm',
+    encerramentoConcluido: '/profile/close-account/closed',
     receberPix: '/receive/pix',
     gerandoCobranca: '/receive/pix/generating',
     cobrancaGerada: '/receive/pix/charge',
@@ -230,6 +235,32 @@ export const TEXTOS = {
     jaEstavaSendoEstornada: 'Essa fatura já estava sendo estornada.',
     /** O roteiro corta a frase em "Muitas tentativas…". */
     muitasTentativas: 'Muitas tentativas',
+  },
+
+  /** F26 · GDX-1127 e GDX-1131 */
+  encerramento: {
+    pergunta: 'Por que você quer encerrar?',
+    motivos: ['Não uso mais a conta', 'Encontrei uma opção melhor', 'Tive problemas com o app', 'Outro motivo'],
+    botaoContinuar: 'Continuar',
+    voceAindaTemSaldo: 'Você ainda tem saldo',
+    /** "Transfira os R$ 1.234,56 da sua conta antes de encerrá-la." (GDX-1131) */
+    avisoDeSaldoAntes: 'Transfira os',
+    avisoDeSaldoDepois: 'da sua conta antes de encerrá-la.',
+    botaoTransferirSaldo: 'Transferir saldo',
+    botaoVoltar: 'Voltar',
+    botaoEncerrarMesmoComSaldo: 'Encerrar mesmo com saldo',
+    tituloEncerrarConta: 'Encerrar conta',
+    /** O roteiro corta a frase em "Essa ação não pode ser desfeita…". */
+    naoPodeSerDesfeita: 'Essa ação não pode ser desfeita',
+    botaoSimEncerrar: 'Sim, encerrar',
+    botaoNaoManter: 'Não, manter conta',
+    /** O roteiro diz só "confirmar" no passo do código. */
+    botaoConfirmarCodigo: 'confirmar',
+    contaEncerrada: 'Conta encerrada',
+    botaoSair: 'Sair',
+    chaveEmAnalise: 'Chave em análise. Assim que liberada, voltamos pra confirmação.',
+    erroNaChave: 'Não foi possível validar a chave agora.',
+    codigoInvalido: 'Código inválido ou expirado. Tente de novo.',
   },
 
   /** F11 · GDX-1112 (linhas do extrato e da Home) e F17 · GDX-1118 (tela do extrato) */

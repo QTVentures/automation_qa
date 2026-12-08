@@ -15,6 +15,9 @@ import {
   umaTarifa,
   umaCobrancaGerada,
   umEstornoSolicitado,
+  umPedidoDeEncerramento,
+  umaChaveDeEncerramento,
+  type StatusDaChaveDeEncerramento,
   RECUSAS_DE_ESTORNO,
   type RecusaDeEstorno,
   umExtrato,
@@ -156,6 +159,30 @@ export class BackendSimulado {
   async estornoRecusado(motivo: RecusaDeEstorno): Promise<void> {
     const { status, code } = RECUSAS_DE_ESTORNO[motivo];
     await this.api.simular(API.estornarPix, { status, corpo: { code } });
+  }
+
+  // ---------- Encerramento de conta (F26) ----------
+
+  /** Pedido de encerramento já aberto no back (pré-condição que o roteiro não diz). */
+  async pedidoDeEncerramentoAberto(saldoTotal: number, status: 'OPEN' | StatusDaChaveDeEncerramento = 'OPEN'): Promise<void> {
+    await this.api.simular(API.pedidoDeEncerramento, { corpo: umPedidoDeEncerramento(saldoTotal, status) });
+  }
+
+  /** A chave informada é de mesma titularidade (APPROVED) ou vai para análise (PENDING_REVIEW). */
+  async chaveDoEncerramento(status: StatusDaChaveDeEncerramento): Promise<void> {
+    await this.api.simular(API.chaveDoEncerramento, { corpo: umaChaveDeEncerramento(status) });
+  }
+
+  async chaveDoEncerramentoFalha(): Promise<void> {
+    await this.api.simular(API.chaveDoEncerramento, { status: 500, corpo: {} });
+  }
+
+  async saqueDoEncerramentoAceito(): Promise<void> {
+    await this.api.simular(API.saqueDoEncerramento, { corpo: {} });
+  }
+
+  async saqueDoEncerramentoComCodigoErrado(): Promise<void> {
+    await this.api.simular(API.saqueDoEncerramento, { status: 401, corpo: { code: 'INVALID_TWO_FACTOR_CODE' } });
   }
 
   // ---------- Login (F01) ----------

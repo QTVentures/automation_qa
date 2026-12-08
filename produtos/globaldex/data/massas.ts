@@ -319,3 +319,22 @@ export const RECUSAS_DE_ESTORNO = {
   jaRegistrado: { status: 409, code: 'REFUND_ALREADY_CREATED' },
 } as const;
 export type RecusaDeEstorno = keyof typeof RECUSAS_DE_ESTORNO;
+
+// ---------- Encerramento de conta (F26) ----------
+
+/** Situação da chave de saque do encerramento (F26). */
+export type StatusDaChaveDeEncerramento = 'PENDING_REVIEW' | 'APPROVED';
+
+/**
+ * `GET /account-closure/me`: pedido aberto, com `total_balance` em reais (Central +
+ * Nominal) e `status`. O valor de `status` sem chave informada ('OPEN') é suposição.
+ */
+export const umPedidoDeEncerramento = (saldoTotal: number, status: 'OPEN' | StatusDaChaveDeEncerramento = 'OPEN') => ({
+  total_balance: saldoTotal,
+  status,
+});
+
+export const umaChaveDeEncerramento = (status: StatusDaChaveDeEncerramento) => ({ status });
+
+/** Chave PIX de mesma titularidade, em outro banco, para receber o saldo. */
+export const CHAVE_PARA_O_SALDO = { key: 'qa.encerramento@exemplo.com', keyType: 'EMAIL' } as const;
