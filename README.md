@@ -21,6 +21,24 @@ npm run report              # relatório HTML (trace, vídeo e print das falhas)
 npm run typecheck
 ```
 
+## Fluxo de branches (git flow)
+
+| Branch | Para quê | Recebe código de |
+| -- | -- | -- |
+| `main` | Suíte validada, usada no regressivo antes do deploy | `develop` (ou `hotfix/*`), por pull request |
+| `develop` | Integração do trabalho do time | `feature/*`, por pull request |
+| `feature/<produto>-<assunto>` | Trabalho do dia a dia (ex.: `feature/globaldex-fluxos-p0`) | sai da `develop` |
+| `hotfix/<assunto>` | Correção urgente na suíte da `main` | sai da `main` e volta para `main` e `develop` |
+
+```bash
+git switch develop && git pull
+git switch -c feature/brcpix-cobrancas     # nova frente de trabalho
+# ... commits ...
+git push -u origin feature/brcpix-cobrancas  # depois abra o PR para a develop
+```
+
+Antes de abrir o PR: `npm run typecheck` e `npm run test:core`. O CI roda em todo PR e em push na `develop` e na `main`.
+
 ## Credenciais (.env)
 
 Toda credencial vem do `.env` (local) ou dos *secrets* do GitHub (CI), com o mesmo nome:
