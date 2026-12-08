@@ -14,8 +14,8 @@ let origem: string;
 const PAGINA = `<!doctype html><html><body>
 <button id="pagar">Pagar</button><pre id="saida"></pre>
 <script>
-  async function chamar(metodo, caminho, corpo) {
-    const r = await fetch(caminho, { method: metodo, headers: { 'content-type': 'application/json' }, body: corpo && JSON.stringify(corpo) });
+  async function chamar(metodo, caminho, corpo, cabecalhos) {
+    const r = await fetch(caminho, { method: metodo, headers: { 'content-type': 'application/json', ...cabecalhos }, body: corpo && JSON.stringify(corpo) });
     return { status: r.status, corpo: await r.json() };
   }
   window.chamar = chamar;
@@ -32,7 +32,12 @@ test.beforeAll(async () => {
 
 test.afterAll(() => servidor.close());
 
-type Chamar = (metodo: string, caminho: string, corpo?: unknown) => Promise<{ status: number; corpo: unknown }>;
+type Chamar = (
+  metodo: string,
+  caminho: string,
+  corpo?: unknown,
+  cabecalhos?: Record<string, string>,
+) => Promise<{ status: number; corpo: unknown }>;
 
 test('simula o endpoint e registra o corpo enviado', async ({ page }) => {
   const api = new ApiMock(page);
@@ -110,4 +115,45 @@ test('bloqueia e lista chamadas não simuladas ao host da API', async ({ page })
   expect(simulada.status).toBe(200);
   expect(esquecida.status).toBe(501);
   expect(api.chamadasNaoSimuladas).toEqual([`GET ${origem}/account/balance`]);
+});
+
+test('responde pela requisição (cabeçalho e parâmetros) e registra os cabeçalhos', async ({ page }) => {
+  const api = new ApiMock(page);
+  const saldo = { metodo: 'GET', caminho: '/account/balance' } as const;
+  await api.simular(saldo, ({ cabecalhos, url }) => ({
+    corpo: { conta: cabecalhos['x-account-context'], pagina: new URL(url).searchParams.get('page') },
+  }));
+  await page.goto(origem);
+
+  const [central, nominal] = await page.evaluate(async () => {
+    const { chamar } = window as unknown as { chamar: Chamar };
+    return [
+      (await chamar('GET', '/account/balance?page=1', undefined, { 'x-account-context': 'wallet' })).corpo,
+      (await chamar('GET', '/account/balance?page=2', undefined, { 'x-account-context': 'nominal' })).corpo,
+    ];
+  });
+
+  expect(central).toEqual({ conta: 'wallet', pagina: '1' });
+  expect(nominal).toEqual({ conta: 'nominal', pagina: '2' });
+  expect(api.chamadasDe(saldo).map((c) => c.cabecalhos['x-account-context'])).toEqual(['wallet', 'nominal']);
+});
+
+test('lista todas as chamadas simuladas na ordem', async ({ page }) => {
+  const api = new ApiMock(page);
+  const usuario = { metodo: 'GET', caminho: '/users/logged' } as const;
+  const limites = { metodo: 'GET', caminho: '/invoices/my-limits' } as const;
+  await api.simular(usuario, { corpo: {} });
+  await api.simular(limites, { corpo: {} });
+  await page.goto(origem);
+
+  await page.evaluate(async () => {
+    const { chamar } = window as unknown as { chamar: Chamar };
+    await chamar('GET', '/invoices/my-limits');
+    await chamar('GET', '/users/logged');
+  });
+
+  expect(api.chamadasRegistradas.map((c) => [c.ordem, c.endpoint.caminho])).toEqual([
+    [1, '/invoices/my-limits'],
+    [2, '/users/logged'],
+  ]);
 });
