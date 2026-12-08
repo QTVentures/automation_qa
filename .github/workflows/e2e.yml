@@ -55,7 +55,33 @@ jobs:
         env:
           FILTRO: ${{ github.event.inputs.grep || '@regressivo' }}
           PLAYWRIGHT_JSON_OUTPUT_FILE: resultado/produtos.json
+          # Termos procurados no código do front quando um teste quebra com erro
+          # de JavaScript (diagnóstico de formato de resposta). Vazio desliga.
+          DIAGNOSTICO_TERMOS: ${{ vars.DIAGNOSTICO_TERMOS || '/pix/preview,/pix/fee-quote,/pix/pay,/bank-slip/verify,/bank-slip/payment,/merchant/nickname,/invoices/info,/invoices/my-limits,/pix-contact/me' }}
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/produtos
+      - name: Tela no momento das falhas
+        # Imprime o retrato da página (árvore de acessibilidade) que o Playwright
+        # salva em cada falha, para diagnosticar pelo log sem baixar artefatos.
+        if: ${{ failure() }}
+        run: |
+          find test-results -mindepth 1 -maxdepth 1 -type d -not -name '*retry*' | sort | head -12 | while read -r pasta; do
+            echo "::group::$(basename "$pasta")"
+            if [ -f "$pasta/error-context.md" ]; then
+              echo "--- tela no momento da falha"
+              sed -n '/^# Page snapshot/,/^# Test source/p' "$pasta/error-context.md" | head -n 120
+            fi
+            if [ -f "$pasta/diagnostico.txt" ]; then
+              echo "--- diagnóstico (URL, navegações, chamadas de API e texto da tela)"
+              head -n 120 "$pasta/diagnostico.txt"
+            fi
+            echo "::endgroup::"
+          done
+          primeiro=$(find test-results -name trechos-do-front.txt | sort | head -1)
+          if [ -n "$primeiro" ]; then
+            echo "::group::Trechos do código do front (DIAGNOSTICO_TERMOS)"
+            cat "$primeiro"
+            echo "::endgroup::"
+          fi
       - name: Relatório HTML
         uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

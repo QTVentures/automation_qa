@@ -12,6 +12,8 @@ export const API = {
   invoices: { metodo: 'GET', caminho: '/invoices' },
   limites: { metodo: 'GET', caminho: '/invoices/my-limits' },
   statusNominal: { metodo: 'GET', caminho: '/nominal/onboarding/status' },
+  // Não está nos roteiros: achado na 1ª execução no CI (chamado depois do login).
+  atividadesDoNegocio: { metodo: 'GET', caminho: '/nominal/onboarding/business-activities' },
 
   contatosPix: { metodo: 'GET', caminho: '/pix-contact/me' },
   consultaPix: { metodo: 'POST', caminho: '/pix/preview' },

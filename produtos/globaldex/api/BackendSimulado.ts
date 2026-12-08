@@ -11,6 +11,8 @@ import {
   umUsuario,
   umUsuarioPorArroba,
   umaInvoice,
+  umaListaPaginada,
+  umOnboardingConcluido,
   umaTarifa,
   type StatusDoPagamentoDeBoleto,
   type StatusInvoice,
@@ -34,12 +36,19 @@ export class BackendSimulado {
     await this.api.simular(API.recuperarSenhaDisponivel, { corpo: { enabled: true } });
   }
 
+  /**
+   * Conta logada e liberada para operar. Formatos conferidos no código do front:
+   * /users/logged traz balance (em reais) e status ACTIVE; a conta só sai do
+   * aviso "Conclua a abertura da sua conta" com /nominal/onboarding/status
+   * em status ACTIVE.
+   */
   async contaLogada({ usuario = umUsuario().build(), saldo = 100 }: { usuario?: Usuario; saldo?: number } = {}) {
-    await this.api.simular(API.usuarioLogado, { corpo: usuario });
+    await this.api.simular(API.usuarioLogado, { corpo: { ...usuario, balance: saldo } });
     await this.api.simular(API.saldo, { corpo: umSaldo(saldo) });
-    await this.api.simular(API.invoices, { corpo: { data: [] } });
+    await this.api.simular(API.invoices, { corpo: umaListaPaginada() });
     await this.api.simular(API.limites, { corpo: {} });
-    await this.api.simular(API.statusNominal, { corpo: {} });
+    await this.api.simular(API.statusNominal, { corpo: umOnboardingConcluido() });
+    await this.api.simular(API.atividadesDoNegocio, { corpo: [] });
   }
 
   // ---------- Login (F01) ----------
