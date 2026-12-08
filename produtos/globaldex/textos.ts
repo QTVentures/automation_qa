@@ -176,8 +176,27 @@ export const TEXTOS = {
     botaoVoltarAoInicio: 'Voltar ao início',
   },
 
-  /** F11 · GDX-1112 (linhas do extrato e da Home) */
+  /** F11 · GDX-1112 (linhas do extrato e da Home) e F17 · GDX-1118 (tela do extrato) */
   extrato: {
+    saldoDisponivel: 'Seu saldo disponível',
+    campoBusca: 'Pesquisar',
+    botaoFiltrar: 'Filtrar',
+    botaoPeriodo: 'Período',
+    botaoExportar: 'Exportar',
+    hoje: 'Hoje',
+    ontem: 'Ontem',
+    filtroTodas: 'Todas',
+    filtroEntradas: 'Entradas',
+    filtroSaidas: 'Saídas',
+    ultimos7Dias: 'Últimos 7 dias',
+    ultimos30Dias: 'Últimos 30 dias',
+    ultimos90Dias: 'Últimos 90 dias',
+    personalizado: 'Personalizado',
+    botaoAplicar: 'Aplicar',
+    carregandoMaisAntigas: 'Carregando movimentações mais antigas',
+    valorInvalido: 'R$ —',
+    transferenciaEnviada: 'Transferência enviada',
+    transferenciaRecebida: 'Transferência recebida',
     rotuloDoStatus: { FAILED: 'Falhou', CANCELLED: 'Cancelado', CANCELED: 'Cancelado', EXPIRED: 'Expirado' },
     pixNaoEnviado: 'PIX não enviado',
     transferenciaNaoEnviada: 'Transferência não enviada',

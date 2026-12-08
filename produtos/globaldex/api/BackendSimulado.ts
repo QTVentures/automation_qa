@@ -103,6 +103,28 @@ export class BackendSimulado {
     await this.api.simular(API.invoices, { corpo: umExtrato(movimentos) });
   }
 
+  /**
+   * `GET /invoices` que responde aos parâmetros do extrato (F17): `type`
+   * (credit|debit), `search` (nome da contraparte ou e2e) e `page`, com
+   * `porPagina` movimentos por página.
+   */
+  async extratoComFiltros(movimentos: Movimento[], { porPagina = 20, atrasoDasPaginasMs = 0 } = {}): Promise<void> {
+    await this.api.simular(API.invoices, ({ url }) => {
+      const parametros = new URL(url).searchParams;
+      const tipo = parametros.get('type');
+      const busca = parametros.get('search')?.toLowerCase();
+      const pagina = Number(parametros.get('page') ?? '1');
+      const filtrados = movimentos
+        .filter((m) => !tipo || m.type === tipo)
+        .filter((m) => !busca || m.counterparty.name.toLowerCase().includes(busca) || m.end_to_end_id.toLowerCase().includes(busca));
+      const totalDePaginas = Math.max(1, Math.ceil(filtrados.length / porPagina));
+      return {
+        corpo: umExtrato(filtrados.slice((pagina - 1) * porPagina, pagina * porPagina), { pagina, totalDePaginas }),
+        atrasoMs: pagina > 1 ? atrasoDasPaginasMs : 0,
+      };
+    });
+  }
+
   /** `GET /invoices/info/:id` devolve o movimento do id pedido (404 para id desconhecido). */
   async comprovantesDe(movimentos: Movimento[]): Promise<void> {
     await this.api.simular(API.statusInvoice, ({ url }) => {
