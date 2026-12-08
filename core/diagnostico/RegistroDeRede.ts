@@ -14,11 +14,14 @@ const MAXIMO_DE_NAVEGACOES = 40;
  * Diagnóstico de falhas pelo log do CI: anota as chamadas de API (fetch/xhr)
  * com o status e as trocas de URL da página. Quando o teste falha, grava
  * diagnostico.txt com a URL final, a sequência de URLs (mostra loops de
- * redirecionamento), as chamadas agrupadas e o texto visível da tela.
+ * redirecionamento), as chamadas agrupadas, os sockets abertos, os erros do
+ * console e o texto visível da tela.
  */
 export class RegistroDeRede {
   private readonly chamadas: Chamada[] = [];
   private readonly navegacoes: string[] = [];
+  private readonly errosDoConsole: string[] = [];
+  private readonly sockets = new Map<string, { abertos: number; fechados: number }>();
 
   constructor(private readonly page: Page) {
     page.on('response', (resposta) => {
@@ -29,6 +32,32 @@ export class RegistroDeRede {
     page.on('framenavigated', (frame) => {
       if (frame === page.mainFrame()) this.navegacoes.push(new URL(frame.url()).pathname);
     });
+    page.on('console', (mensagem) => {
+      if (mensagem.type() === 'error') this.errosDoConsole.push(mensagem.text().slice(0, 200));
+    });
+    page.on('pageerror', (erro) => this.errosDoConsole.push(`[pageerror] ${erro.message.slice(0, 200)}`));
+    page.on('websocket', (socket) => {
+      const endereco = new URL(socket.url());
+      const chave = `${endereco.host}${endereco.pathname}`;
+      const contagem = this.sockets.get(chave) ?? { abertos: 0, fechados: 0 };
+      contagem.abertos += 1;
+      this.sockets.set(chave, contagem);
+      socket.on('close', () => (contagem.fechados += 1));
+    });
+  }
+
+  /** Erros do console sem repetição, com a contagem de cada um. */
+  erros(): string {
+    const contagem = new Map<string, number>();
+    for (const erro of this.errosDoConsole) contagem.set(erro, (contagem.get(erro) ?? 0) + 1);
+    return [...contagem.entries()].slice(0, 15).map(([erro, vezes]) => `${String(vezes).padStart(4)}× ${erro}`).join('\n');
+  }
+
+  /** Conexões de socket abertas pela página, com quantas foram fechadas. */
+  conexoesDeSocket(): string {
+    return [...this.sockets.entries()]
+      .map(([endereco, { abertos, fechados }]) => `${endereco}: ${abertos} aberta(s), ${fechados} fechada(s)`)
+      .join('\n');
   }
 
   /** Chamadas agrupadas por método, caminho e status, da mais frequente para a menos. */
@@ -66,6 +95,10 @@ export class RegistroDeRede {
       `Navegações: ${this.caminhoPercorrido() || '(nenhuma)'}`,
       'Chamadas de API:',
       this.resumo() || '(nenhuma)',
+      'Sockets:',
+      this.conexoesDeSocket() || '(nenhum)',
+      'Erros do console:',
+      this.erros() || '(nenhum)',
       'Texto da tela:',
       textoDaTela,
     ].join('\n');
