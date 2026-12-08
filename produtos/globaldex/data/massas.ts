@@ -104,21 +104,19 @@ export const umPagamentoAceito = (id = 'inv_qa_001') => ({
 export const umaInvoice = (status: StatusInvoice, id = 'inv_qa_001') => ({ id, status });
 
 /**
- * Lista paginada (GET /invoices). Na 1ª execução no CI o app quebrou com
- * "Cannot read properties of undefined (reading 'totalItems')" quando a
- * resposta era só { data: [] }. O nome totalItems é o do formato de paginação
- * items + meta; a resposta leva também data, que é o que os cards citam.
- * Conferir o formato real com o back.
+ * Lista paginada (GET /invoices?page=1&limit=10). O front lê
+ * resposta.pagination.totalItems (achado pelo diagnóstico do CI no bundle:
+ * QJ → bf.getInvoices({page:1, limit:10})). O nome da lista ainda não foi
+ * confirmado: vai em data (citado nos cards) e em items.
  */
 export const umaListaPaginada = <T>(itens: T[] = [], porPagina = 10) => ({
-  items: itens,
   data: itens,
-  meta: {
+  items: itens,
+  pagination: {
+    page: 1,
+    limit: porPagina,
     totalItems: itens.length,
-    itemCount: itens.length,
-    itemsPerPage: porPagina,
     totalPages: Math.max(1, Math.ceil(itens.length / porPagina)),
-    currentPage: 1,
   },
 });
 

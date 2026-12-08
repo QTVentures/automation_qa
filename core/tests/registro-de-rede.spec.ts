@@ -46,6 +46,10 @@ test('mostra o trecho do código do front onde o erro de JavaScript aconteceu', 
   const trecho = await registro.trechoDoErro();
   expect(trecho).toContain('/app.js:2:');
   expect(trecho).toContain('resposta.meta.totalItems');
+
+  const trechos = await registro.trechosDoFront(['function contar', 'naoExiste'], 20);
+  expect(trechos).toContain('=== function contar (1)');
+  expect(trechos).toContain('=== naoExiste: não encontrado');
 });
 
 test('anota as trocas de URL da página em ordem', async ({ page }) => {

@@ -107,6 +107,32 @@ export class RegistroDeRede {
     }
   }
 
+  /**
+   * Procura termos (ex.: 'getInvoices', '/pix/fee-quote') no arquivo do front
+   * apontado pelo primeiro erro de JavaScript e devolve o código em volta de
+   * cada ocorrência. Os termos vêm de DIAGNOSTICO_TERMOS (separados por vírgula).
+   */
+  async trechosDoFront(termos: readonly string[], contexto = 350, maximoPorTermo = 2): Promise<string> {
+    const arquivo = this.pilhasDeErro[0]?.match(/(https?:\/\/[^\s)]+\.js):\d+:\d+/)?.[1];
+    if (!arquivo || termos.length === 0) return '';
+    let codigo: string;
+    try {
+      codigo = await (await this.page.request.get(arquivo, { timeout: 10_000 })).text();
+    } catch {
+      return `(não foi possível baixar ${arquivo})`;
+    }
+    const blocos: string[] = [];
+    for (const termo of termos) {
+      let posicao = codigo.indexOf(termo);
+      for (let i = 0; i < maximoPorTermo && posicao >= 0; i++) {
+        blocos.push(`=== ${termo} (${i + 1})\n${codigo.slice(Math.max(0, posicao - contexto), posicao + contexto)}`);
+        posicao = codigo.indexOf(termo, posicao + termo.length);
+      }
+      if (codigo.indexOf(termo) < 0) blocos.push(`=== ${termo}: não encontrado`);
+    }
+    return blocos.join('\n');
+  }
+
   /** Grava diagnostico.txt na pasta do teste quando o resultado não foi o esperado. */
   async salvarSeFalhou(info: TestInfo): Promise<void> {
     if (info.status === info.expectedStatus) return;
@@ -131,5 +157,9 @@ export class RegistroDeRede {
       (await this.trechoDoErro()) || '(nenhum)',
     ].join('\n');
     await writeFile(info.outputPath('diagnostico.txt'), conteudo, 'utf8');
+
+    const termos = (process.env.DIAGNOSTICO_TERMOS ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+    const trechos = await this.trechosDoFront(termos);
+    if (trechos) await writeFile(info.outputPath('trechos-do-front.txt'), trechos, 'utf8');
   }
 }
