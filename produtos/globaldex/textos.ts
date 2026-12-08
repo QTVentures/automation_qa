@@ -176,6 +176,33 @@ export const TEXTOS = {
     botaoVoltarAoInicio: 'Voltar ao início',
   },
 
+  /** F18 · GDX-1119 */
+  comprovante: {
+    tituloRecebimentoPix: 'Comprovante de recebimento PIX',
+    tituloReembolsoRecebido: 'Comprovante de reembolso recebido',
+    tituloRecebimentoReembolsado: 'Comprovante de recebimento reembolsado',
+    tituloReembolsoSolicitado: 'Comprovante de reembolso solicitado',
+    tituloTransferencia: 'Comprovante de transferência',
+    valorPago: 'Valor pago',
+    voceRecebeuExatamente: 'Você recebeu exatamente',
+    voceEnviou: 'Você enviou',
+    totalDebitado: 'Total debitado',
+    impostosETarifas: 'Impostos e tarifas totais',
+    dataEHora: 'Data e hora',
+    dadosDoRemetente: 'Dados do remetente',
+    nome: 'Nome',
+    instituicao: 'Instituição',
+    idDaTransacao: 'ID da transação',
+    valorReembolsado: 'Valor reembolsado',
+    verTaxas: 'ver taxas',
+    tituloTaxas: 'Taxas',
+    detalhamentoDasTaxas: 'Detalhamento das taxas',
+    botaoEntendi: 'Entendi',
+    botaoCompartilhar: 'Compartilhar',
+    comprovanteBaixado: 'Comprovante baixado',
+    botaoReembolso: 'Reembolso',
+  },
+
   /** F11 · GDX-1112 (linhas do extrato e da Home) e F17 · GDX-1118 (tela do extrato) */
   extrato: {
     saldoDisponivel: 'Seu saldo disponível',
