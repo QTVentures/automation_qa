@@ -11,6 +11,7 @@ import {
   umUsuario,
   umUsuarioPorArroba,
   umaInvoice,
+  umaListaPaginada,
   umaTarifa,
   type StatusDoPagamentoDeBoleto,
   type StatusInvoice,
@@ -37,7 +38,7 @@ export class BackendSimulado {
   async contaLogada({ usuario = umUsuario().build(), saldo = 100 }: { usuario?: Usuario; saldo?: number } = {}) {
     await this.api.simular(API.usuarioLogado, { corpo: usuario });
     await this.api.simular(API.saldo, { corpo: umSaldo(saldo) });
-    await this.api.simular(API.invoices, { corpo: { data: [] } });
+    await this.api.simular(API.invoices, { corpo: umaListaPaginada() });
     await this.api.simular(API.limites, { corpo: {} });
     await this.api.simular(API.statusNominal, { corpo: {} });
     await this.api.simular(API.atividadesDoNegocio, { corpo: [] });
