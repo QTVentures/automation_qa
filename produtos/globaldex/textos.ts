@@ -1,7 +1,9 @@
 /**
  * Textos exatos que o usuário vê, tirados dos roteiros de QA no Linear
- * (F01 = GDX-1098, F07 = GDX-1108, F08 = GDX-1109, F10 = GDX-1111,
- * F12 = GDX-1113). É o único lugar para atualizar quando o Figma ou a copy mudar.
+ * (F01 = GDX-1098, F06 = GDX-1107, F07 = GDX-1108, F08 = GDX-1109,
+ * F10 = GDX-1111, F11 = GDX-1112, F12 = GDX-1113, F14 = GDX-1115,
+ * F17 = GDX-1118, F18 = GDX-1119, F20 = GDX-1121, F26 = GDX-1127) e dos
+ * cards de bug citados. É o único lugar para atualizar quando o Figma ou a copy mudar.
  *
  * Atenção: o F07 escreve "Confirmar e transferir" e o F08/F12 "Confirmar e
  * Transferir"; por isso as páginas procuram esse botão sem diferenciar maiúsculas.
@@ -24,6 +26,9 @@ export const TEXTOS = {
     boleto: '/pay/boleto',
     revisaoBoleto: '/pay/boleto/review',
     sucessoBoleto: '/pay/boleto/success',
+    extrato: '/statement',
+    /** + `/:id` */
+    comprovante: '/statement/receipt',
   },
 
   login: {
@@ -84,6 +89,8 @@ export const TEXTOS = {
     verNoExtrato: 'Ver no extrato',
     naoFoiPossivelConcluir: 'Não foi possível concluir',
     botaoConcluir: 'Concluir',
+    /** Promessa indevida da EST-01 quando o provedor recusa (bug GDX-1101, item 1). */
+    nenhumValorDebitado: 'Nenhum valor foi debitado da sua conta.',
   },
 
   /** F08 · GDX-1109 */
@@ -124,5 +131,14 @@ export const TEXTOS = {
     botaoTentarDeNovo: 'Tentar de novo',
     falhaNoPagamento: 'Não foi possível pagar o boleto. Tente novamente.',
     boletoPago: 'BOLETO PAGO',
+  },
+
+  /** F11 · GDX-1112 (linhas do extrato e da Home) */
+  extrato: {
+    rotuloDoStatus: { FAILED: 'Falhou', CANCELLED: 'Cancelado', CANCELED: 'Cancelado', EXPIRED: 'Expirado' },
+    pixNaoEnviado: 'PIX não enviado',
+    transferenciaNaoEnviada: 'Transferência não enviada',
+    boletoNaoPago: 'Boleto não pago',
+    reembolsado: 'Reembolsado',
   },
 } as const;

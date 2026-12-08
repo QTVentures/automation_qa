@@ -13,6 +13,9 @@ import { CopiaEColaPage } from './pages/pix/CopiaEColaPage';
 import { PagarPorArrobaPage } from './pages/pix/PagarPorArrobaPage';
 import { PagarBoletoPage } from './pages/boleto/PagarBoletoPage';
 import { RevisaoBoletoPage } from './pages/boleto/RevisaoBoletoPage';
+import { HomePage } from './pages/HomePage';
+import { ExtratoPage } from './pages/extrato/ExtratoPage';
+import { ComprovantePage } from './pages/extrato/ComprovantePage';
 
 type FixturesGlobaldex = {
   api: ApiMock;
@@ -27,6 +30,9 @@ type FixturesGlobaldex = {
   pagarPorArrobaPage: PagarPorArrobaPage;
   pagarBoletoPage: PagarBoletoPage;
   revisaoBoletoPage: RevisaoBoletoPage;
+  homePage: HomePage;
+  extratoPage: ExtratoPage;
+  comprovantePage: ComprovantePage;
 };
 
 /** Páginas da GlobalDex, comuns às suítes "mock" e "stage". */
@@ -41,6 +47,9 @@ export const testComPaginas = base.extend<Omit<FixturesGlobaldex, 'api' | 'backe
   pagarPorArrobaPage: async ({ page }, use) => use(new PagarPorArrobaPage(page)),
   pagarBoletoPage: async ({ page }, use) => use(new PagarBoletoPage(page)),
   revisaoBoletoPage: async ({ page }, use) => use(new RevisaoBoletoPage(page)),
+  homePage: async ({ page }, use) => use(new HomePage(page)),
+  extratoPage: async ({ page }, use) => use(new ExtratoPage(page)),
+  comprovantePage: async ({ page }, use) => use(new ComprovantePage(page)),
 });
 
 /**

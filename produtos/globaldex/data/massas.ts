@@ -96,12 +96,21 @@ export const umaTarifa = (valor: number, tarifa: number) => ({
   total: valor + tarifa,
 });
 
-export const umPagamentoAceito = (id = 'inv_qa_001') => ({
+/**
+ * Id de invoice no formato UUID: o "Pronto!" só espera o status quando o
+ * /pix/pay devolve um UUID (GDX-1101, item 2). Sequencial para ser determinístico.
+ */
+let proximoId = 0;
+export const umIdDeInvoice = () => `00000000-0000-4000-8000-${String(++proximoId).padStart(12, '0')}`;
+
+export const ID_DA_INVOICE = '00000000-0000-4000-8000-0000000000aa';
+
+export const umPagamentoAceito = (id = ID_DA_INVOICE) => ({
   id,
   end_to_end_id: 'E00000000202612070000QA0000001',
 });
 
-export const umaInvoice = (status: StatusInvoice, id = 'inv_qa_001') => ({ id, status });
+export const umaInvoice = (status: StatusInvoice, id = ID_DA_INVOICE) => ({ id, status });
 
 export const umUsuarioPorArroba = (arroba: string, nome = 'Fulano de Tal') => ({ nickname: arroba, name: nome });
 
@@ -134,3 +143,132 @@ export const desafioDoisFatores = () => ({
   code: 'TWO_FACTOR_REQUIRED',
   intermediateToken: 'desafio-de-teste',
 });
+
+// ---------- Movimentos do extrato, da Home e do comprovante (F11, F17, F18, F20) ----------
+
+/** Direção do movimento, como no filtro do extrato (`type=credit|debit`, F17). */
+export type DirecaoDoMovimento = 'credit' | 'debit';
+export type MeioDoMovimento = 'PIX' | 'INTERNAL_TRANSFER' | 'BANK_SLIP';
+export type StatusDoMovimento =
+  | StatusInvoice
+  | 'CANCELED'
+  | 'IGNORED'
+  | 'PENDING'
+  | 'REFUNDED'
+  | 'REFUND_REQUESTED'
+  | 'REFUND_IN';
+
+/** Saídas que não saíram (`UNSENT_DEBIT_STATUSES`, F11). O rótulo de cada uma fica em TEXTOS.extrato. */
+export const SAIDAS_NAO_ENVIADAS = ['FAILED', 'CANCELLED', 'CANCELED', 'EXPIRED', 'IGNORED'] as const satisfies readonly StatusDoMovimento[];
+
+/**
+ * Um movimento como o `GET /invoices` (linha) e o `GET /invoices/info/:id`
+ * (comprovante) devolvem. Padrão: PIX enviado de R$ 7,00 com R$ 0,50 de tarifa,
+ * pago, às 12:00 de 05/12/2026 em Brasília.
+ *
+ * ATENÇÃO: só `requested_amount`, `final_amount`, `created_at` e os status vêm
+ * dos cards (F11, F17, F18). `type`, `method`, `amount`, `fee`,
+ * `end_to_end_id` e `counterparty` precisam ser conferidos com o back.
+ */
+class MovimentoBuilder {
+  private dados: {
+    id: string;
+    type: DirecaoDoMovimento;
+    method: MeioDoMovimento;
+    status: StatusDoMovimento;
+    amount: number | null;
+    requested_amount: number | null;
+    final_amount: number | null;
+    fee: number | null;
+    created_at: string;
+    end_to_end_id: string;
+    counterparty: { name: string; institution: string; document: string };
+  } = {
+    id: umIdDeInvoice(),
+    type: 'debit',
+    method: 'PIX',
+    status: 'PAID',
+    amount: 7,
+    requested_amount: 7,
+    final_amount: 7.5,
+    fee: 0.5,
+    created_at: '2026-12-05T15:00:00.000Z',
+    end_to_end_id: 'E00000000202612050000QA0000001',
+    counterparty: { name: 'Maria Recebedora', institution: 'Banco de Teste S.A.', document: '***.456.789-**' },
+  };
+
+  /** Saída: o cliente pediu `valor` e foi debitado `valor + tarifa`. */
+  enviado(valor: number, tarifa = 0): this {
+    Object.assign(this.dados, { type: 'debit', amount: valor, requested_amount: valor, fee: tarifa, final_amount: valor + tarifa });
+    return this;
+  }
+
+  /** Entrada: o pagador mandou `bruto`; o cliente recebeu `liquido` depois das tarifas. */
+  recebido(bruto: number, liquido = bruto): this {
+    Object.assign(this.dados, { type: 'credit', amount: bruto, requested_amount: bruto, final_amount: liquido, fee: bruto - liquido });
+    return this;
+  }
+
+  comStatus(status: StatusDoMovimento): this {
+    this.dados.status = status;
+    return this;
+  }
+
+  pelo(meio: MeioDoMovimento): this {
+    this.dados.method = meio;
+    return this;
+  }
+
+  comId(id: string): this {
+    this.dados.id = id;
+    return this;
+  }
+
+  /** Data e hora em ISO (UTC), como o back devolve em `created_at`. */
+  em(iso: string): this {
+    this.dados.created_at = iso;
+    return this;
+  }
+
+  com(contraparte: string, instituicao = this.dados.counterparty.institution): this {
+    this.dados.counterparty = { ...this.dados.counterparty, name: contraparte, institution: instituicao };
+    return this;
+  }
+
+  comEndToEnd(e2e: string): this {
+    this.dados.end_to_end_id = e2e;
+    return this;
+  }
+
+  /** Valores "tortos" que o front deve mostrar como "R$ —" (X10). */
+  comValoresInvalidos(): this {
+    Object.assign(this.dados, { amount: null, requested_amount: null, final_amount: null, fee: null });
+    return this;
+  }
+
+  build() {
+    return { ...this.dados, counterparty: { ...this.dados.counterparty } };
+  }
+}
+
+export const umMovimento = () => new MovimentoBuilder();
+export type Movimento = ReturnType<MovimentoBuilder['build']>;
+
+/**
+ * Resposta do `GET /invoices`: movimentos agrupados por dia.
+ * O agrupamento reproduz o back de hoje, que usa a data UTC de `created_at`
+ * (GDX-1130: `created_at.split('T')[0]`). Nomes `data`, `date`,
+ * `transactions`, `page` e `totalPages` a conferir com o back.
+ */
+export function umExtrato(movimentos: Movimento[], { pagina = 1, totalDePaginas = 1 } = {}) {
+  const grupos = new Map<string, Movimento[]>();
+  for (const movimento of movimentos) {
+    const dia = movimento.created_at.split('T')[0];
+    grupos.set(dia, [...(grupos.get(dia) ?? []), movimento]);
+  }
+  return {
+    data: [...grupos].map(([date, transactions]) => ({ date, transactions })),
+    page: pagina,
+    totalPages: totalDePaginas,
+  };
+}
