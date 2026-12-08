@@ -14,6 +14,7 @@ import {
   umaInvoice,
   umOnboardingConcluido,
   umaTarifa,
+  umaCobrancaGerada,
   umExtrato,
   type Movimento,
   type StatusDoPagamentoDeBoleto,
@@ -115,6 +116,17 @@ export class BackendSimulado {
       const movimento = movimentos.find((m) => m.id === idNaUrl(url));
       return movimento ? { corpo: movimento } : { status: 404, corpo: { code: 'NOT_FOUND' } };
     });
+  }
+
+  // ---------- Receber: cobrança PIX (F14) ----------
+
+  /** `atrasoMs` segura a resposta para a tela "Gerando sua cobrança" aparecer. */
+  async cobrancaGerada(valor: number, codigo: string, atrasoMs = 0): Promise<void> {
+    await this.api.simular(API.gerarCobranca, { corpo: umaCobrancaGerada(valor, codigo), atrasoMs });
+  }
+
+  async geracaoDaCobrancaFalha(): Promise<void> {
+    await this.api.simular(API.gerarCobranca, { status: 500, corpo: {} });
   }
 
   // ---------- Login (F01) ----------
