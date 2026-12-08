@@ -27,6 +27,10 @@ export const TEXTOS = {
     revisaoBoleto: '/pay/boleto/review',
     sucessoBoleto: '/pay/boleto/success',
     perfil: '/profile',
+    receberPix: '/receive/pix',
+    gerandoCobranca: '/receive/pix/generating',
+    cobrancaGerada: '/receive/pix/charge',
+    cobrancas: '/receive/charges',
     extrato: '/statement',
     /** + `/:id` */
     comprovante: '/statement/receipt',
@@ -150,6 +154,26 @@ export const TEXTOS = {
     /** GDX-1099: rótulo da revisão do PIX e a instituição fixa que aparece para qualquer conta. */
     contaDeOrigem: 'Conta de origem',
     instituicaoFixaDaRevisao: 'BANDEX SERVICOS FINANCEIROS LTDA',
+  },
+
+  /** F14 · GDX-1115 */
+  receber: {
+    botaoReceber: 'Receber',
+    gerarCobrancaPix: 'Gerar uma cobrança PIX',
+    titulo: 'Cobrança PIX',
+    pergunta: 'Qual o valor da cobrança?',
+    cobrandoEsseValor: 'COBRANDO ESSE VALOR',
+    botaoGerarCobranca: 'Gerar cobrança',
+    gerando: 'Gerando sua cobrança',
+    cobrancaGerada: 'Cobrança gerada',
+    valor: 'Valor:',
+    codigoCopiaECola: 'Código copia e cola:',
+    botaoCopiar: 'Copiar',
+    compartilharQr: 'Compartilhar código QR',
+    codigoCopiado: 'Código copiado',
+    naoFoiPossivelGerar: 'Não foi possível gerar',
+    botaoTentarDeNovo: 'Tentar de novo',
+    botaoVoltarAoInicio: 'Voltar ao início',
   },
 
   /** F11 · GDX-1112 (linhas do extrato e da Home) */

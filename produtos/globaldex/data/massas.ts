@@ -288,3 +288,16 @@ export function umExtrato(movimentos: Movimento[], { pagina = 1, totalDePaginas 
     totalPages: totalDePaginas,
   };
 }
+
+// ---------- Cobrança PIX (F14) ----------
+
+/** PNG de 1×1 px: a tela só precisa de uma imagem para o QR. */
+const QR_DE_TESTE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+/** Resposta do `POST /invoices` (campos citados no F14: `qr_code_text`, `qr_code_image`). */
+export const umaCobrancaGerada = (valor: number, codigo: string, id = umIdDeInvoice()) => ({
+  id,
+  amount: valor,
+  qr_code_text: codigo,
+  qr_code_image: QR_DE_TESTE,
+});

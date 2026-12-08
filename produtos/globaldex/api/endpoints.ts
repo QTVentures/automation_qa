@@ -14,6 +14,7 @@ export const API = {
   usuarioLogado: { metodo: 'GET', caminho: '/users/logged' },
   saldo: { metodo: 'GET', caminho: '/account/balance' },
   invoices: { metodo: 'GET', caminho: '/invoices' },
+  gerarCobranca: { metodo: 'POST', caminho: '/invoices' },
   limites: { metodo: 'GET', caminho: '/invoices/my-limits' },
   statusNominal: { metodo: 'GET', caminho: '/nominal/onboarding/status' },
 
