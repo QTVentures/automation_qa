@@ -1,0 +1,15 @@
+node_modules/
+.env
+.auth/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Projeto antigo do BrcPix (repositório próprio), já migrado para produtos/brcpix.
+# Apague a pasta depois de validar a migração.
+/brcpix/

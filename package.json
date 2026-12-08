@@ -1,0 +1,26 @@
+{
+  "name": "automation-qa",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Suíte de automação E2E do Squad QA (Playwright + TypeScript), um projeto por produto.",
+  "scripts": {
+    "test": "playwright test",
+    "test:core": "playwright test --project=core",
+    "test:brcpix": "playwright test --project=brcpix",
+    "test:globaldex": "playwright test --project=globaldex --project=globaldex-stage",
+    "test:regressivo": "playwright test --grep @regressivo",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "codegen:brcpix": "playwright codegen https://brcpix.to/entrar",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^22.10.0",
+    "dotenv": "^16.4.5",
+    "otpauth": "^9.6.0",
+    "typescript": "^5.7.0"
+  }
+}

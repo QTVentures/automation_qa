@@ -1,0 +1,66 @@
+import { test as base, expect } from '@playwright/test';
+import { ApiMock } from '../../core/http/ApiMock';
+import { SEM_SESSAO } from '../../core/auth/sessao';
+import { BackendSimulado } from './api/BackendSimulado';
+import { GLOBALDEX_API_URL } from './produto';
+import { EntrarPage } from './pages/EntrarPage';
+import { DoisFatoresPage } from './pages/DoisFatoresPage';
+import { EnviarPixPage } from './pages/pix/EnviarPixPage';
+import { ValorPixPage } from './pages/pix/ValorPixPage';
+import { RevisaoPixPage } from './pages/pix/RevisaoPixPage';
+import { ResultadoPixPage } from './pages/pix/ResultadoPixPage';
+import { CopiaEColaPage } from './pages/pix/CopiaEColaPage';
+import { PagarPorArrobaPage } from './pages/pix/PagarPorArrobaPage';
+import { PagarBoletoPage } from './pages/boleto/PagarBoletoPage';
+import { RevisaoBoletoPage } from './pages/boleto/RevisaoBoletoPage';
+
+type FixturesGlobaldex = {
+  api: ApiMock;
+  backend: BackendSimulado;
+  entrarPage: EntrarPage;
+  doisFatoresPage: DoisFatoresPage;
+  enviarPixPage: EnviarPixPage;
+  valorPixPage: ValorPixPage;
+  revisaoPixPage: RevisaoPixPage;
+  resultadoPixPage: ResultadoPixPage;
+  copiaEColaPage: CopiaEColaPage;
+  pagarPorArrobaPage: PagarPorArrobaPage;
+  pagarBoletoPage: PagarBoletoPage;
+  revisaoBoletoPage: RevisaoBoletoPage;
+};
+
+/** Páginas da GlobalDex, comuns às suítes "mock" e "stage". */
+export const testComPaginas = base.extend<Omit<FixturesGlobaldex, 'api' | 'backend'>>({
+  entrarPage: async ({ page }, use) => use(new EntrarPage(page)),
+  doisFatoresPage: async ({ page }, use) => use(new DoisFatoresPage(page)),
+  enviarPixPage: async ({ page }, use) => use(new EnviarPixPage(page)),
+  valorPixPage: async ({ page }, use) => use(new ValorPixPage(page)),
+  revisaoPixPage: async ({ page }, use) => use(new RevisaoPixPage(page)),
+  resultadoPixPage: async ({ page }, use) => use(new ResultadoPixPage(page)),
+  copiaEColaPage: async ({ page }, use) => use(new CopiaEColaPage(page)),
+  pagarPorArrobaPage: async ({ page }, use) => use(new PagarPorArrobaPage(page)),
+  pagarBoletoPage: async ({ page }, use) => use(new PagarBoletoPage(page)),
+  revisaoBoletoPage: async ({ page }, use) => use(new RevisaoBoletoPage(page)),
+});
+
+/**
+ * Specs com o back simulado: cada teste começa sem sessão, recebe o back
+ * simulado e as páginas prontas. Ao final, falha se o front chamou algum
+ * endpoint que o teste não simulou (só quando GLOBALDEX_API_URL está definido).
+ */
+export const test = testComPaginas.extend<Pick<FixturesGlobaldex, 'api' | 'backend'>>({
+  storageState: async ({}, use) => use(SEM_SESSAO),
+  api: async ({ page }, use) => {
+    const api = new ApiMock(page, GLOBALDEX_API_URL);
+    await api.iniciar();
+    await use(api);
+    expect(api.chamadasNaoSimuladas, 'Chamadas de API que o teste não simulou').toEqual([]);
+  },
+  backend: async ({ api }, use) => {
+    const backend = new BackendSimulado(api);
+    await backend.aplicativoNoAr();
+    await use(backend);
+  },
+});
+
+export { expect };

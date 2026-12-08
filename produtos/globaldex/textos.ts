@@ -1,0 +1,128 @@
+/**
+ * Textos exatos que o usuário vê, tirados dos roteiros de QA no Linear
+ * (F01 = GDX-1098, F07 = GDX-1108, F08 = GDX-1109, F10 = GDX-1111,
+ * F12 = GDX-1113). É o único lugar para atualizar quando o Figma ou a copy mudar.
+ *
+ * Atenção: o F07 escreve "Confirmar e transferir" e o F08/F12 "Confirmar e
+ * Transferir"; por isso as páginas procuram esse botão sem diferenciar maiúsculas.
+ */
+export const TEXTOS = {
+  rotas: {
+    onboarding: '/onboarding',
+    entrar: '/signin',
+    doisFatores: '/two-factor',
+    home: '/',
+    enviarPix: '/pay/pix',
+    valorPix: '/send/pix-amount',
+    revisaoPix: '/send/review',
+    sucessoPix: '/send/success',
+    statusKyc: '/status/kyc',
+    copiaECola: '/pay/pix-code',
+    revisaoCopiaECola: '/pay/pix/review',
+    sucessoCopiaECola: '/pay/pix/success',
+    pagarPorArroba: '/pay/pix/nickname',
+    boleto: '/pay/boleto',
+    revisaoBoleto: '/pay/boleto/review',
+    sucessoBoleto: '/pay/boleto/success',
+  },
+
+  login: {
+    titulo: 'Entrar',
+    campoEmail: 'Seu e-mail',
+    campoSenha: 'Digite sua senha',
+    botaoEntrar: 'Entrar',
+    informeEmail: 'Informe seu e-mail',
+    informeSenha: 'Informe sua senha',
+    emailInvalido: 'E-mail inválido',
+    credenciaisInvalidas: 'Não foi possível entrar. Confira suas credenciais.',
+    sessaoExpirada: 'Sua sessão expirou',
+  },
+
+  doisFatores: {
+    titulo: 'Confirme sua identidade',
+    instrucao: 'Digite o código gerado no seu aplicativo de autenticação.',
+    botaoContinuar: 'Continuar',
+    codigoCurto: 'Código precisa ter 6 dígitos',
+    codigoInvalido: 'Código inválido. Tente novamente.',
+    muitasTentativas: 'Muitas tentativas. Entre novamente.',
+  },
+
+  pix: {
+    quemPagar: 'Quem você deseja pagar?',
+    campoDestino: 'Chave PIX, Nome, @',
+    consultando: 'Consultando recebedor...',
+    botaoContinuar: 'Continuar',
+    recebedorNaoEncontrado: 'Não encontramos o recebedor dessa chave.',
+    chaveInvalida: 'Chave ou código inválido. Confira os dados e tente novamente.',
+
+    tituloValor: 'Quanto você quer enviar?',
+    disponivel: 'Disponível:',
+    saldoInsuficiente: 'Saldo insuficiente',
+    botaoRevisar: 'Revisar',
+
+    tituloRevisao: 'Revisar dados',
+    impostosETarifas: 'Impostos e tarifas totais',
+    botaoConfirmarTransferencia: 'Confirmar e transferir',
+    tarifaFalhaRede: 'Não foi possível calcular a tarifa. Tente de novo.',
+    tarifaFalhaDados: 'Não foi possível calcular a tarifa deste Pix. Confira os dados ou fale com o suporte.',
+
+    tituloConfirmacao: 'Confirme a transferência',
+    campoCodigo: 'ou use seu código de 6 dígitos',
+    botaoConfirmarPagamento: 'Confirmar pagamento',
+    pixNaoConcluido: 'Não foi possível concluir o Pix. Tente de novo.',
+
+    ativeDoisFatores: 'Ative a verificação em duas etapas',
+    botaoAtivarVerificacao: 'Ativar verificação',
+
+    fundosInsuficientes: 'Fundos insuficientes',
+    botaoAdicionarDinheiro: 'Adicionar dinheiro',
+    botaoTalvezMaisTarde: 'Talvez mais tarde',
+
+    pronto: 'Pronto!',
+    enviado: 'Enviado',
+    compartilharComprovante: 'Compartilhar comprovante',
+    verNoExtrato: 'Ver no extrato',
+    naoFoiPossivelConcluir: 'Não foi possível concluir',
+    botaoConcluir: 'Concluir',
+  },
+
+  /** F08 · GDX-1109 */
+  copiaECola: {
+    titulo: 'Pagar PIX',
+    instrucao: 'Digite ou cole o código',
+    campoCodigo: 'Código PIX copia e cola',
+    botaoContinuar: 'Continuar',
+    codigoInvalido: 'Código PIX inválido',
+  },
+
+  /** F10 · GDX-1111 */
+  arroba: {
+    botaoPagarPorArroba: 'Pagar por @',
+    titulo: 'Pagar por @',
+    instrucao: 'Digite o @ de quem vai receber',
+    procurando: 'Procurando @...',
+    naoEncontrado: 'Nenhum usuário encontrado para esse @.',
+    formatoInvalido: 'Use apenas letras e números (3 a 32 caracteres).',
+    erroNaBusca: 'Não foi possível buscar esse @. Tente novamente.',
+    naoPodeEnviar: 'Não é possível enviar para este @',
+    orientacaoRecusa: 'Confira o @ ou envie por uma chave Pix.',
+  },
+
+  /** F12 · GDX-1113 */
+  boleto: {
+    titulo: 'Pagar boleto',
+    instrucao: 'Digite ou cole o código',
+    campoCodigo: 'Linha digitável ou código de barras',
+    botaoContinuar: 'Continuar',
+    validando: 'Validando o boleto...',
+    dadosDoBoleto: 'Dados do boleto',
+    beneficiario: 'Beneficiário',
+    vencimento: 'Vencimento',
+    naoConseguimosLer: 'Não conseguimos ler este boleto',
+    botaoDigitarNovamente: 'Digitar novamente',
+    falhaNaValidacao: 'Não foi possível validar os dados do boleto.',
+    botaoTentarDeNovo: 'Tentar de novo',
+    falhaNoPagamento: 'Não foi possível pagar o boleto. Tente novamente.',
+    boletoPago: 'BOLETO PAGO',
+  },
+} as const;
