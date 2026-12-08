@@ -29,3 +29,11 @@ test('agrupa as chamadas de API por método, caminho e status, da mais frequente
 
   await expect.poll(() => registro.resumo()).toBe(['   3× GET /api/saldo → 200', '   1× POST /api/erro → 500'].join('\n'));
 });
+
+test('anota as trocas de URL da página em ordem', async ({ page }) => {
+  const registro = new RegistroDeRede(page);
+  await page.goto(`${origem}/primeira`);
+  await page.goto(`${origem}/segunda`);
+
+  await expect.poll(() => registro.caminhoPercorrido()).toBe('/primeira → /segunda');
+});

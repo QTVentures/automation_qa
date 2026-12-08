@@ -8,29 +8,34 @@ interface Chamada {
 }
 
 const TIPOS_DE_API = new Set(['fetch', 'xhr']);
+const MAXIMO_DE_NAVEGACOES = 40;
 
 /**
- * Registra as chamadas de API (fetch/xhr) que a página fez, com o status da
- * resposta, para diagnosticar falhas pelo log do CI: chamadas repetidas em
- * excesso, respostas de erro e endpoints inesperados.
+ * Diagnóstico de falhas pelo log do CI: anota as chamadas de API (fetch/xhr)
+ * com o status e as trocas de URL da página. Quando o teste falha, grava
+ * diagnostico.txt com a URL final, a sequência de URLs (mostra loops de
+ * redirecionamento), as chamadas agrupadas e o texto visível da tela.
  */
 export class RegistroDeRede {
   private readonly chamadas: Chamada[] = [];
+  private readonly navegacoes: string[] = [];
 
-  constructor(page: Page) {
+  constructor(private readonly page: Page) {
     page.on('response', (resposta) => {
       const requisicao = resposta.request();
       if (!TIPOS_DE_API.has(requisicao.resourceType())) return;
       this.chamadas.push({ metodo: requisicao.method(), url: requisicao.url(), status: resposta.status() });
     });
+    page.on('framenavigated', (frame) => {
+      if (frame === page.mainFrame()) this.navegacoes.push(new URL(frame.url()).pathname);
+    });
   }
 
-  /** Resumo agrupado por método, caminho e status, do mais chamado para o menos. */
+  /** Chamadas agrupadas por método, caminho e status, da mais frequente para a menos. */
   resumo(): string {
     const contagem = new Map<string, number>();
     for (const { metodo, url, status } of this.chamadas) {
-      const caminho = new URL(url).pathname;
-      const chave = `${metodo} ${caminho} → ${status}`;
+      const chave = `${metodo} ${new URL(url).pathname} → ${status}`;
       contagem.set(chave, (contagem.get(chave) ?? 0) + 1);
     }
     return [...contagem.entries()]
@@ -39,9 +44,31 @@ export class RegistroDeRede {
       .join('\n');
   }
 
-  /** Grava chamadas-api.txt na pasta do teste quando o resultado não foi o esperado. */
+  /** URLs pelas quais a página passou, em ordem (as últimas, se forem muitas). */
+  caminhoPercorrido(): string {
+    const total = this.navegacoes.length;
+    const ultimas = this.navegacoes.slice(-MAXIMO_DE_NAVEGACOES);
+    const prefixo = total > MAXIMO_DE_NAVEGACOES ? `(${total} navegações; últimas ${MAXIMO_DE_NAVEGACOES})\n` : '';
+    return prefixo + ultimas.join(' → ');
+  }
+
+  /** Grava diagnostico.txt na pasta do teste quando o resultado não foi o esperado. */
   async salvarSeFalhou(info: TestInfo): Promise<void> {
     if (info.status === info.expectedStatus) return;
-    await writeFile(info.outputPath('chamadas-api.txt'), this.resumo() || '(nenhuma chamada de API)', 'utf8');
+    const textoDaTela = await this.page
+      .locator('body')
+      .innerText({ timeout: 2_000 })
+      .then((texto) => texto.replace(/\n{2,}/g, '\n').slice(0, 1_500))
+      .catch(() => '(não foi possível ler a tela)');
+
+    const conteudo = [
+      `URL final: ${this.page.url()}`,
+      `Navegações: ${this.caminhoPercorrido() || '(nenhuma)'}`,
+      'Chamadas de API:',
+      this.resumo() || '(nenhuma)',
+      'Texto da tela:',
+      textoDaTela,
+    ].join('\n');
+    await writeFile(info.outputPath('diagnostico.txt'), conteudo, 'utf8');
   }
 }

@@ -67,9 +67,9 @@ jobs:
               echo "--- tela no momento da falha"
               sed -n '/^# Page snapshot/,/^# Test source/p' "$pasta/error-context.md" | head -n 120
             fi
-            if [ -f "$pasta/chamadas-api.txt" ]; then
-              echo "--- chamadas de API feitas pela página"
-              head -n 40 "$pasta/chamadas-api.txt"
+            if [ -f "$pasta/diagnostico.txt" ]; then
+              echo "--- diagnóstico (URL, navegações, chamadas de API e texto da tela)"
+              head -n 80 "$pasta/diagnostico.txt"
             fi
             echo "::endgroup::"
           done
