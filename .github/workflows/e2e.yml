@@ -1,4 +1,6 @@
 name: E2E (Playwright)
+# O Testa Aí (backoffice_qa) lê o filtro do nome do run manual.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('E2E · {0}', inputs.grep || '@regressivo') || '' }}
 
 on:
   pull_request:
@@ -47,8 +49,11 @@ jobs:
       - name: Testes dos produtos
         # Roda mesmo se a base falhar, para o relatório trazer os dois resultados.
         if: ${{ !cancelled() }}
-        run: npx playwright test --grep "${{ github.event.inputs.grep || '@regressivo' }}"
+        # O filtro passa por variável de ambiente, não interpolado no script: assim um input
+        # com aspas ou ";" não vira comando no runner.
+        run: npx playwright test --grep "$FILTRO"
         env:
+          FILTRO: ${{ github.event.inputs.grep || '@regressivo' }}
           PLAYWRIGHT_JSON_OUTPUT_FILE: resultado/produtos.json
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/produtos
       - name: Relatório HTML
