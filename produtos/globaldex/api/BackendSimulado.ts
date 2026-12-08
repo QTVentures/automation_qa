@@ -40,6 +40,7 @@ export class BackendSimulado {
     await this.api.simular(API.invoices, { corpo: { data: [] } });
     await this.api.simular(API.limites, { corpo: {} });
     await this.api.simular(API.statusNominal, { corpo: {} });
+    await this.api.simular(API.atividadesDoNegocio, { corpo: [] });
   }
 
   // ---------- Login (F01) ----------

@@ -51,6 +51,16 @@ jobs:
         env:
           PLAYWRIGHT_JSON_OUTPUT_FILE: resultado/produtos.json
           PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report/produtos
+      - name: Tela no momento das falhas
+        # Imprime o retrato da página (árvore de acessibilidade) que o Playwright
+        # salva em cada falha, para diagnosticar pelo log sem baixar artefatos.
+        if: ${{ failure() }}
+        run: |
+          find test-results -name error-context.md -not -path '*retry*' | sort | head -12 | while read -r arquivo; do
+            echo "::group::$(dirname "$arquivo" | xargs basename)"
+            head -n 80 "$arquivo"
+            echo "::endgroup::"
+          done
       - name: Relatório HTML
         uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
