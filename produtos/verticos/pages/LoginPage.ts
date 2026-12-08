@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { ROTAS } from '../rotas';
 import { TEXTOS } from '../textos';
 
@@ -23,13 +23,25 @@ export class LoginPage {
     this.botaoEntrar = page.getByRole('button', { name: login.botaoEntrar, exact: true });
   }
 
+  /** Abre o login e espera o formulário aparecer. */
   async abrir(): Promise<void> {
     await this.page.goto(ROTAS.login);
+    await this.titulo.waitFor();
   }
 
+  /**
+   * Preenche e-mail e senha e garante que os valores ficaram nos campos.
+   * Na 1ª execução no v2-dev o app limpou os campos ao terminar de carregar,
+   * e o "Entrar" foi enviado vazio; por isso preenche de novo se precisar.
+   * Só confere que não estão vazios, para a senha nunca aparecer no log.
+   */
   async preencher(email: string, senha: string): Promise<void> {
-    await this.campoEmail.fill(email);
-    await this.campoSenha.fill(senha);
+    await expect(async () => {
+      await this.campoEmail.fill(email);
+      await this.campoSenha.fill(senha);
+      await expect(this.campoEmail).not.toHaveValue('', { timeout: 1_000 });
+      await expect(this.campoSenha).not.toHaveValue('', { timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
   }
 
   async entrarCom(email: string, senha: string): Promise<void> {
