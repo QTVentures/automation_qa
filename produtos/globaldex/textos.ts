@@ -26,6 +26,7 @@ export const TEXTOS = {
     boleto: '/pay/boleto',
     revisaoBoleto: '/pay/boleto/review',
     sucessoBoleto: '/pay/boleto/success',
+    perfil: '/profile',
     extrato: '/statement',
     /** + `/:id` */
     comprovante: '/statement/receipt',
@@ -131,6 +132,24 @@ export const TEXTOS = {
     botaoTentarDeNovo: 'Tentar de novo',
     falhaNoPagamento: 'Não foi possível pagar o boleto. Tente novamente.',
     boletoPago: 'BOLETO PAGO',
+  },
+
+  /** F06 · GDX-1107 (o seletor fica só no Perfil: card "CONTA ATIVA" → "Trocar") */
+  conta: {
+    contaAtiva: 'CONTA ATIVA',
+    botaoTrocar: 'Trocar',
+    tituloSeletor: 'Escolha a conta',
+    explicacaoSeletor: 'Saldo, extrato e chaves PIX são separados em cada conta.',
+    nominal: 'Conta Nominal',
+    descricaoNominal: 'Conta no seu nome',
+    central: 'Conta Central',
+    descricaoCentral: 'Conta GlobalDex',
+    botaoContinuarComNominal: 'Continuar com a Conta Nominal',
+    usandoNominal: 'Você está usando a Conta Nominal',
+    saldoCarregando: '—',
+    /** GDX-1099: rótulo da revisão do PIX e a instituição fixa que aparece para qualquer conta. */
+    contaDeOrigem: 'Conta de origem',
+    instituicaoFixaDaRevisao: 'BANDEX SERVICOS FINANCEIROS LTDA',
   },
 
   /** F11 · GDX-1112 (linhas do extrato e da Home) */

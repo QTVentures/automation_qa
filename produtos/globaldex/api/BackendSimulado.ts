@@ -1,5 +1,5 @@
 import type { ApiMock } from '../../../core/http/ApiMock';
-import { API } from './endpoints';
+import { API, CABECALHO_DA_CONTA, CONTEXTO_DA_CONTA } from './endpoints';
 import {
   desafioDoisFatores,
   tokensDeSessao,
@@ -8,6 +8,7 @@ import {
   umPagamentoDeBoleto,
   umRecebedor,
   umSaldo,
+  umStatusNominal,
   umUsuario,
   umUsuarioPorArroba,
   umaInvoice,
@@ -26,6 +27,20 @@ export interface OpcoesDaConta {
   saldo?: number;
   /** Movimentos do extrato e da atividade recente da Home. */
   movimentos?: Movimento[];
+  /** Cliente com Central e Nominal: saldo e extrato respondem pelo cabeçalho da conta (F06). */
+  contas?: ContasCentralENominal;
+}
+
+export interface ContasCentralENominal {
+  central: { saldo: number; movimentos?: Movimento[] };
+  nominal: {
+    saldo: number;
+    movimentos?: Movimento[];
+    /** 'inativa': onboarding não ACTIVE; 'recusada': o provedor recusa o /account/balance. */
+    situacao?: 'ativa' | 'inativa' | 'recusada';
+    /** Segura o saldo da Nominal para ver o seletor "carregando". */
+    atrasoDoSaldoMs?: number;
+  };
 }
 
 /** Id da invoice no fim da URL (`/invoices/info/:id`, `/pix/refund/:invoiceId`). */
@@ -46,12 +61,38 @@ export class BackendSimulado {
     await this.api.simular(API.recuperarSenhaDisponivel, { corpo: { enabled: true } });
   }
 
-  async contaLogada({ usuario = umUsuario().build(), saldo = 100, movimentos = [] }: OpcoesDaConta = {}) {
-    await this.api.simular(API.usuarioLogado, { corpo: usuario });
+  async contaLogada({ usuario, saldo = 100, movimentos = [], contas }: OpcoesDaConta = {}) {
+    await this.api.simular(API.usuarioLogado, {
+      corpo: usuario ?? (contas ? umUsuario().comContaCentral().build() : umUsuario().build()),
+    });
     await this.api.simular(API.saldo, { corpo: umSaldo(saldo) });
     await this.extratoCom(movimentos);
     await this.api.simular(API.limites, { corpo: {} });
     await this.api.simular(API.statusNominal, { corpo: {} });
+    if (contas) await this.contasCentralENominal(contas);
+  }
+
+  // ---------- Conta Central × Nominal (F06) ----------
+
+  /**
+   * Saldo e extrato respondem pela conta do cabeçalho `x-account-context`
+   * (sem cabeçalho = Central). A Nominal recusada devolve 502 no saldo
+   * (código a conferir com o back).
+   */
+  async contasCentralENominal({ central, nominal }: ContasCentralENominal): Promise<void> {
+    const ehNominal = (cabecalhos: Readonly<Record<string, string>>) =>
+      cabecalhos[CABECALHO_DA_CONTA] === CONTEXTO_DA_CONTA.nominal;
+    const situacao = nominal.situacao ?? 'ativa';
+
+    await this.api.simular(API.statusNominal, { corpo: umStatusNominal(situacao === 'inativa' ? 'PENDING' : 'ACTIVE') });
+    await this.api.simular(API.saldo, ({ cabecalhos }) => {
+      if (!ehNominal(cabecalhos)) return { corpo: umSaldo(central.saldo) };
+      if (situacao === 'recusada') return { status: 502, corpo: { code: 'PROVIDER_ERROR' } };
+      return { corpo: umSaldo(nominal.saldo), atrasoMs: nominal.atrasoDoSaldoMs };
+    });
+    await this.api.simular(API.invoices, ({ cabecalhos }) => ({
+      corpo: umExtrato((ehNominal(cabecalhos) ? nominal.movimentos : central.movimentos) ?? []),
+    }));
   }
 
   // ---------- Extrato, Home e comprovante (F11, F17, F18) ----------
