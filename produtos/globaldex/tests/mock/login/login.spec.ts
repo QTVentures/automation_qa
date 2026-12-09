@@ -9,7 +9,10 @@ const URL_DO_ENTRAR = new RegExp(`${rotas.entrar}$`);
 
 /** F01 · Login com e-mail, senha e 2FA (GDX-1098). */
 test.describe('Login', { tag: ['@regressivo', '@globaldex', '@login'] }, () => {
-  test.beforeEach(async ({ entrarPage }) => {
+  // O `backend` precisa vir no beforeEach: as fixtures pedidas só pelo teste
+  // são montadas depois do beforeEach, e a tela do Entrar abriria sem a simulação.
+  test.beforeEach(async ({ backend, entrarPage }) => {
+    await backend.aplicativoNoAr();
     await entrarPage.abrir();
   });
 
