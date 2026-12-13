@@ -20,7 +20,8 @@ export class SaidasPage {
     this.botaoCriar = page.getByRole('button', { name: saidas.botaoCriar });
     this.gaveta = new GavetaDeLancamento(page);
     this.toggleRateio = togglePeloNome(page, saidas.toggleRateio);
-    this.botaoNovoPerfil = page.getByRole('button', { name: rateio.botaoNovoPerfil });
+    // exact: true para não pegar "Salvar distribuição como novo perfil".
+    this.botaoNovoPerfil = page.getByRole('button', { name: rateio.botaoNovoPerfil, exact: true });
     this.modalDePerfil = page.getByRole('dialog').filter({ has: page.getByRole('button', { name: rateio.botaoSalvarPerfil }) });
     this.botaoSalvarPerfil = this.modalDePerfil.getByRole('button', { name: rateio.botaoSalvarPerfil });
   }

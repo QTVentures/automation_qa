@@ -258,7 +258,7 @@ Para aprovar uma mudança esperada (a foto atual vira a nova referência):
 
 ```bash
 npm run visual:aprovar -- --project=verticos        # dev
-RODAR_PRODUCAO=1 npm run visual:aprovar -- --project=verticos-prod   # produção
+npm run visual:aprovar:prod                          # produção
 ```
 
 Textos com números (valores, datas, contadores) ficam invisíveis na foto, sem mudar de tamanho, e tabelas, gráficos e avatar ficam mascarados (`pages/componentes/areasDinamicas.ts`): a comparação pega layout, rótulos e componentes, não o dado do dia. As referências são separadas por projeto (dev e produção) e por sistema (Mac e CI). Telas comparadas: login com campos vazios (LOG-003), Dashboard Gestão (DSH-001), Cobranças por cliente (COB-001), Conciliação (CON-001) e os formulários novos de Entradas (ENT-006) e Saídas (SAI-001).
