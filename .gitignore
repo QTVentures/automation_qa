@@ -17,3 +17,6 @@ relatorio-visual/
 relatorio-visual-prod/
 playwright-report-prod/
 test-results-prod/
+
+# Fotos de referência da comparação visual: ficam só na máquina de cada pessoa.
+*-snapshots/

@@ -30,7 +30,7 @@ const ROTULOS: Record<Categoria, { titulo: string; explica: string; cor: string 
   },
   nova: {
     titulo: 'Referência criada nesta execução',
-    explica: 'Ainda não havia foto aprovada desta tela. A de hoje virou a referência: confira e faça commit da pasta *-snapshots.',
+    explica: 'Ainda não havia foto aprovada desta tela. A de hoje virou a referência (pasta *-snapshots, só nesta máquina): confira se a tela está certa.',
     cor: '#1565c0',
   },
   ok: { titulo: 'Sem diferença', explica: 'Teste passou e a tela bate com a referência (ou o teste não compara tela).', cor: '#2e7d32' },
