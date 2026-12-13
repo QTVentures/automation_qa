@@ -13,3 +13,10 @@ Thumbs.db
 # Projeto antigo do BrcPix (repositório próprio), já migrado para produtos/brcpix.
 # Apague a pasta depois de validar a migração.
 /brcpix/
+relatorio-visual/
+relatorio-visual-prod/
+playwright-report-prod/
+test-results-prod/
+
+# Fotos de referência da comparação visual: ficam só na máquina de cada pessoa.
+*-snapshots/
