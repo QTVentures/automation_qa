@@ -15,12 +15,24 @@ export interface RespostaSimulada {
   readonly atrasoMs?: number;
 }
 
-export interface ChamadaRegistrada {
+/** O que o front mandou numa chamada: usado para registrar e para respostas que dependem da requisição. */
+export interface RequisicaoRecebida {
+  readonly url: string;
+  /** Cabeçalhos com o nome em minúsculas (ex.: 'x-account-context'). */
+  readonly cabecalhos: Readonly<Record<string, string>>;
+  readonly corpo: unknown;
+}
+
+/**
+ * Resposta calculada a partir da requisição: para o back que responde pelo
+ * cabeçalho (conta em uso) ou pelos parâmetros (página do extrato).
+ */
+export type RespostaPorRequisicao = (requisicao: RequisicaoRecebida) => RespostaSimulada;
+
+export interface ChamadaRegistrada extends RequisicaoRecebida {
   /** Posição global da chamada no teste: serve para afirmar a ordem entre endpoints. */
   readonly ordem: number;
   readonly endpoint: Endpoint;
-  readonly url: string;
-  readonly corpo: unknown;
 }
 
 const TIPOS_DE_REQUISICAO_DE_API = new Set(['fetch', 'xhr']);
@@ -31,6 +43,7 @@ const TIPOS_DE_REQUISICAO_DE_API = new Set(['fetch', 'xhr']);
  *
  * - Respostas em lista são entregues em sequência; a última se repete
  *   (ex.: WAITING_WITHDRAW → WAITING_WITHDRAW → PAID).
+ * - Uma função no lugar da resposta decide pela requisição (cabeçalho, parâmetros).
  * - Só intercepta fetch/xhr, então rotas de tela com o mesmo nome
  *   (ex.: a página /invoices) não são afetadas.
  * - Com `hostDaApi`, chamadas não simuladas a esse host são bloqueadas (501) e
@@ -40,7 +53,7 @@ const TIPOS_DE_REQUISICAO_DE_API = new Set(['fetch', 'xhr']);
 export class ApiMock {
   private readonly chamadas: ChamadaRegistrada[] = [];
   private readonly naoSimuladas: string[] = [];
-  private readonly filas = new Map<string, RespostaSimulada[]>();
+  private readonly filas = new Map<string, RespostaSimulada[] | RespostaPorRequisicao>();
   private contador = 0;
 
   constructor(
@@ -64,10 +77,16 @@ export class ApiMock {
   }
 
   /** Define (ou troca) as respostas de um endpoint. */
-  async simular(endpoint: Endpoint, respostas: RespostaSimulada | RespostaSimulada[]): Promise<void> {
+  async simular(
+    endpoint: Endpoint,
+    respostas: RespostaSimulada | RespostaSimulada[] | RespostaPorRequisicao,
+  ): Promise<void> {
     const chave = chaveDo(endpoint);
     const jaInterceptado = this.filas.has(chave);
-    this.filas.set(chave, Array.isArray(respostas) ? [...respostas] : [respostas]);
+    this.filas.set(
+      chave,
+      typeof respostas === 'function' ? respostas : Array.isArray(respostas) ? [...respostas] : [respostas],
+    );
     if (jaInterceptado) return;
 
     const padrao = caminhoParaRegex(endpoint.caminho);
@@ -78,15 +97,21 @@ export class ApiMock {
         if (!this.ehChamadaDeApi(requisicao) || requisicao.method() !== endpoint.metodo) {
           return route.fallback();
         }
-        this.registrar(endpoint, requisicao);
-        await responder(route, this.proximaResposta(chave));
+        const chamada = this.registrar(endpoint, requisicao);
+        await responder(route, this.proximaResposta(chave, chamada));
       },
     );
   }
 
-  private proximaResposta(chave: string): RespostaSimulada {
+  private proximaResposta(chave: string, requisicao: RequisicaoRecebida): RespostaSimulada {
     const fila = this.filas.get(chave)!;
+    if (typeof fila === 'function') return fila(requisicao);
     return fila.length > 1 ? fila.shift()! : fila[0];
+  }
+
+  /** Todas as chamadas simuladas, na ordem em que aconteceram. */
+  get chamadasRegistradas(): readonly ChamadaRegistrada[] {
+    return this.chamadas;
   }
 
   chamadasDe(endpoint: Endpoint): ChamadaRegistrada[] {
@@ -110,13 +135,16 @@ export class ApiMock {
     return TIPOS_DE_REQUISICAO_DE_API.has(requisicao.resourceType());
   }
 
-  private registrar(endpoint: Endpoint, requisicao: Request): void {
-    this.chamadas.push({
+  private registrar(endpoint: Endpoint, requisicao: Request): ChamadaRegistrada {
+    const chamada: ChamadaRegistrada = {
       ordem: ++this.contador,
       endpoint,
       url: requisicao.url(),
+      cabecalhos: requisicao.headers(),
       corpo: lerCorpo(requisicao),
-    });
+    };
+    this.chamadas.push(chamada);
+    return chamada;
   }
 }
 
