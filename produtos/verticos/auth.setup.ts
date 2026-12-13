@@ -14,6 +14,7 @@ salvarSessaoDosPerfis('verticos', async (page, credenciais) => {
   await login.abrir();
   await login.entrarCom(credenciais.email, credenciais.senha);
   await expect(page).not.toHaveURL(URL_DO_LOGIN, { timeout: 20_000 });
+  await login.escolherWorkspaceSeAparecer();
 
   if (!URL_DO_DASHBOARD.test(page.url()) && credenciais.totpSecret) {
     // Pendência: a tela de 2FA da Verticos não foi vista; conferir no app o campo do código.

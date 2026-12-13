@@ -239,7 +239,9 @@ Roda contra `VERTICOS_BASE_URL_PROD` (padrão `https://app.verticosys.com`) com 
 
 | Caso | Spec |
 | -- | -- |
-| LOG-003, TRV-007 (12 rotas), DSH-001, DSH-002, COB-001, CON-001, CON-004, ENT-006, SAI-001, SAI-005, FAT-003 | os mesmos specs do dev, filtrados por `@producao` |
+| LOG-003, TRV-007 (12 rotas), DSH-001, DSH-002, COB-001, CON-001, CON-004, ENT-006, SAI-001, SAI-005 | os mesmos specs do dev, filtrados por `@producao` |
+
+FAT-003 fica fora: a conta `ADMIN_PROD` não vê o menu Plataforma. Em toda tela o app faz um `POST /_serverFn/da7e…` que responde só `{ok: true}` (provável registro de acesso); a trava bloqueia, as telas carregam normalmente (as leituras do app são `GET /_serverFn/...`), e ele aparece em "Escritas bloqueadas".
 
 ### Comparação visual: erro x tela nova
 

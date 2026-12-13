@@ -9,6 +9,8 @@ export function areasDinamicas(page: Page): Locator[] {
   return [
     page.locator('table tbody, [role="grid"] [role="rowgroup"]:not(:first-child)'),
     page.locator('canvas, svg.recharts-surface, .apexcharts-canvas, .recharts-wrapper'),
-    page.locator('[class*="avatar" i]'),
+    page.locator('[class*="avatar" i], [aria-label="Opções do usuário"]'),
+    // Sino com o contador de não lidas: aparece e some conforme as notificações.
+    page.locator('[aria-label^="Notificações"]'),
   ];
 }

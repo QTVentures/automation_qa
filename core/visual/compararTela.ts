@@ -47,6 +47,9 @@ export async function compararTela(
 ): Promise<void> {
   const arquivo = `${nome}.png`;
   await test.step(`Comparação visual: ${nome}`, async () => {
+    // Espera dados e fontes: a 1ª referência de Cobranças saiu com a tela ainda carregando.
+    await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
+    await page.evaluate(() => document.fonts.ready.then(() => undefined)).catch(() => undefined);
     if (opcoes.ocultarNumeros ?? true) await marcarTextosComNumeros(page);
     const fotografia = {
       mask: opcoes.mascarar,

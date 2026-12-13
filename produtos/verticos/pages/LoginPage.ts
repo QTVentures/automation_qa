@@ -49,6 +49,16 @@ export class LoginPage {
     await this.botaoEntrar.click();
   }
 
+  /**
+   * Conta com mais de um workspace cai em "Selecione o workspace" depois do
+   * login. Entra no primeiro da lista (o "Padrão"). Sem essa tela, não faz nada.
+   */
+  async escolherWorkspaceSeAparecer(): Promise<void> {
+    const titulo = this.page.getByRole('heading', { name: login.tituloWorkspace });
+    const apareceu = await titulo.waitFor({ timeout: 5_000 }).then(() => true, () => false);
+    if (apareceu) await this.page.getByRole('main').getByRole('button').first().click();
+  }
+
   mensagem(texto: string): Locator {
     return this.page.getByText(texto);
   }

@@ -16,6 +16,9 @@ test.describe('Login', { tag: ['@regressivo', '@verticos', '@login'] }, () => {
 
   test('LOG-001 | Feliz — Login com credenciais válidas leva ao Dashboard', { tag: '@smoke' }, async ({ loginPage, contaDoLogin, page }) => {
     await loginPage.entrarCom(contaDoLogin.email, contaDoLogin.senha);
+    await expect(page).not.toHaveURL(URL_DO_LOGIN, { timeout: 20_000 });
+    // Conta com mais de um workspace passa antes por "Selecione o workspace".
+    await loginPage.escolherWorkspaceSeAparecer();
     await expect(page).toHaveURL(URL_DO_DASHBOARD, { timeout: 20_000 });
     await expect(page.getByRole('heading', { name: dashboard.titulo, exact: true }).first()).toBeVisible();
   });

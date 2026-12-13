@@ -17,6 +17,8 @@ export const TEXTOS = {
     credenciaisInvalidas: 'E-mail ou senha incorretos. Confira seus dados e tente novamente.',
     informeEmail: 'Informe o e-mail corporativo.',
     informeSenha: 'Informe sua senha.',
+    /** Tela que aparece depois do login para conta com mais de um workspace (vista no app em 13/12). */
+    tituloWorkspace: 'Selecione o workspace',
   },
 
   /** QTV-1787 (spec do Dashboard) e print do QTV-2015 */
@@ -88,7 +90,11 @@ export const TEXTOS = {
     campoCategoria: 'Categoria',
     campoVencimento: 'Vencimento',
     /** Rótulo do toggle no print do QTV-2347. O QTV-1858 chama de "Rateio por centro de custo". */
-    toggleRateio: 'Habilitar rateio por categoria / centro de custo',
+    /**
+     * Nome acessível do switch no app (1ª execução, 13/12). O rótulo visível ao
+     * lado é "Habilitar rateio por categoria / centro de custo" (QTV-1858).
+     */
+    toggleRateio: 'Habilitar rateio',
   },
 
   /** QTV-1858 (Perfis de Rateio) */
