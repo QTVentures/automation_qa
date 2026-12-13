@@ -1,8 +1,10 @@
 import { test as base, expect } from '@playwright/test';
 import { ApiMock } from '../../core/http/ApiMock';
 import { SEM_SESSAO } from '../../core/auth/sessao';
+import { RegistroDeRede } from '../../core/diagnostico/RegistroDeRede';
 import { BackendSimulado } from './api/BackendSimulado';
 import { GLOBALDEX_API_URL } from './produto';
+import { TEXTOS } from './textos';
 import { EntrarPage } from './pages/EntrarPage';
 import { DoisFatoresPage } from './pages/DoisFatoresPage';
 import { EnviarPixPage } from './pages/pix/EnviarPixPage';
@@ -31,6 +33,12 @@ type FixturesGlobaldex = {
 
 /** Páginas da GlobalDex, comuns às suítes "mock" e "stage". */
 export const testComPaginas = base.extend<Omit<FixturesGlobaldex, 'api' | 'backend'>>({
+  // O tutorial de boas-vindas ("Pular tutorial") pode aparecer sobre qualquer
+  // tela depois do login: o Playwright o fecha sempre que ele atrapalhar uma ação.
+  page: async ({ page }, use) => {
+    await page.addLocatorHandler(page.getByRole('button', { name: TEXTOS.tutorial.pular }), (botao) => botao.click());
+    await use(page);
+  },
   entrarPage: async ({ page }, use) => use(new EntrarPage(page)),
   doisFatoresPage: async ({ page }, use) => use(new DoisFatoresPage(page)),
   enviarPixPage: async ({ page }, use) => use(new EnviarPixPage(page)),
@@ -50,10 +58,12 @@ export const testComPaginas = base.extend<Omit<FixturesGlobaldex, 'api' | 'backe
  */
 export const test = testComPaginas.extend<Pick<FixturesGlobaldex, 'api' | 'backend'>>({
   storageState: async ({}, use) => use(SEM_SESSAO),
-  api: async ({ page }, use) => {
+  api: async ({ page }, use, info) => {
+    const registro = new RegistroDeRede(page);
     const api = new ApiMock(page, GLOBALDEX_API_URL);
     await api.iniciar();
     await use(api);
+    await registro.salvarSeFalhou(info);
     expect(api.chamadasNaoSimuladas, 'Chamadas de API que o teste não simulou').toEqual([]);
   },
   backend: async ({ api }, use) => {

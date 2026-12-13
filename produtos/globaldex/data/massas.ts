@@ -88,7 +88,11 @@ class RecebedorBuilder {
 export const umUsuario = () => new UsuarioBuilder();
 export const umRecebedor = () => new RecebedorBuilder();
 
-export const umSaldo = (reais: number) => ({ balance: reais, available: reais });
+/** GET /account/balance: o front lê { context, balance (em reais), provider }. */
+export const umSaldo = (reais: number, contexto = 'CENTRAL') => ({ context: contexto, balance: reais, provider: 'MOCK' });
+
+/** GET /nominal/onboarding/status: o front libera Pix e pagamentos com status ACTIVE (ou BLOCKED). */
+export const umOnboardingConcluido = () => ({ status: 'ACTIVE' });
 
 export const umaTarifa = (valor: number, tarifa: number) => ({
   amount: valor,
@@ -102,6 +106,23 @@ export const umPagamentoAceito = (id = 'inv_qa_001') => ({
 });
 
 export const umaInvoice = (status: StatusInvoice, id = 'inv_qa_001') => ({ id, status });
+
+/**
+ * Lista paginada (GET /invoices?page=1&limit=10). O front lê
+ * resposta.pagination.totalItems (achado pelo diagnóstico do CI no bundle:
+ * QJ → bf.getInvoices({page:1, limit:10})). O nome da lista ainda não foi
+ * confirmado: vai em data (citado nos cards) e em items.
+ */
+export const umaListaPaginada = <T>(itens: T[] = [], porPagina = 10) => ({
+  data: itens,
+  items: itens,
+  pagination: {
+    page: 1,
+    limit: porPagina,
+    totalItems: itens.length,
+    totalPages: Math.max(1, Math.ceil(itens.length / porPagina)),
+  },
+});
 
 export const umUsuarioPorArroba = (arroba: string, nome = 'Fulano de Tal') => ({ nickname: arroba, name: nome });
 
