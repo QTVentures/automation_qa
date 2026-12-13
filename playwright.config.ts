@@ -15,9 +15,10 @@ export default defineConfig({
   workers: process.env.CI ? 4 : undefined,
   // No CI, o JSON (arquivo definido por PLAYWRIGHT_JSON_OUTPUT_FILE no workflow)
   // alimenta o relatório do regressivo no Linear.
+  // O relatório visual separa "teste falhou" de "tela mudou" (core/relatorios/RelatorioVisual.ts).
   reporter: process.env.CI
-    ? [['github'], ['html', { open: 'never' }], ['json']]
-    : [['list'], ['html', { open: 'never' }]],
+    ? [['github'], ['html', { open: 'never' }], ['json'], ['./core/relatorios/RelatorioVisual.ts']]
+    : [['list'], ['html', { open: 'never' }], ['./core/relatorios/RelatorioVisual.ts']],
   expect: { timeout: 10_000 },
   use: {
     locale: 'pt-BR',

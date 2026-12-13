@@ -16,7 +16,7 @@ export class RevisaoBoletoPage extends RevisaoPage {
 
   constructor(page: Page) {
     super(page);
-    this.dadosDoBoleto = page.getByText(boleto.dadosDoBoleto);
+    this.dadosDoBoleto = page.getByText(boleto.dadosDoBoleto).first();
     this.beneficiario = page.getByText(boleto.beneficiario);
 
     this.avisoNaoConseguimosLer = page.getByText(boleto.naoConseguimosLer);
