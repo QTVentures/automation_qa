@@ -42,7 +42,7 @@ export const verticos: DefinicaoDeProduto = {
       sufixo: 'prod',
       pasta: 'tests',
       perfil: PERFIS_VERTICOS.adminProducao,
-      baseUrl: process.env.VERTICOS_BASE_URL_PROD || 'https://v2.verticosys.com',
+      baseUrl: process.env.VERTICOS_BASE_URL_PROD || 'https://app.verticosys.com',
       grep: /@producao/,
       somenteCom: LIGA_PRODUCAO,
       somenteLeitura: true,
