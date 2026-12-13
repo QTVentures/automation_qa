@@ -229,6 +229,8 @@ Nenhum teste está em `test.fail`: todos os cards de regressão usados (QTV-1779
 npm run test:verticos:prod
 ```
 
+Os resultados de produção ficam em pastas próprias (`relatorio-visual-prod/`, `playwright-report-prod/`, `test-results-prod/`), para não apagar os do dev; o relatório visual abre com `npm run visual:relatorio:prod`.
+
 Roda contra `VERTICOS_BASE_URL_PROD` (padrão `https://v2.verticosys.com`) com a conta `VERTICOS_ADMIN_PROD_EMAIL` / `VERTICOS_ADMIN_PROD_SENHA` (perfil `ADMIN_PROD`), no projeto `verticos-prod`. Três travas:
 
 - **Só sob demanda**: o projeto só existe com `RODAR_PRODUCAO=1`, que o script já define. `npm test`, `npm run test:verticos` e o CI noturno nunca rodam produção.
