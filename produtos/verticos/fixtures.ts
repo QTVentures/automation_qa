@@ -1,5 +1,5 @@
 import { test as base, expect } from '@playwright/test';
-import { credenciaisDe, type Credenciais } from '../../core/config/credenciais';
+import { credenciaisDe, temCredenciais, type Credenciais } from '../../core/config/credenciais';
 import { bloquearEscritas } from '../../core/http/somenteLeitura';
 import { compararTela, type OpcoesDeComparacao } from '../../core/visual/compararTela';
 import { areasDinamicas } from './pages/componentes/areasDinamicas';
@@ -15,6 +15,13 @@ import { SaidasPage } from './pages/SaidasPage';
 type FixturesVerticos = {
   /** Conta do perfil do projeto (ADMIN no dev, ADMIN_PROD em produção), a mesma da sessão salva. */
   conta: Credenciais;
+  /**
+   * Conta para os testes que fazem login de novo (LOG-001, LOG-002): o
+   * GERENTE_COBRANCA, se houver no .env. Na 1ª execução, logar de novo com a
+   * conta ADMIN encerrou a sessão salva ("Sua sessão foi encerrada") e
+   * derrubou os testes que rodaram depois.
+   */
+  contaDoLogin: Credenciais;
   /**
    * Compara a tela com a referência aprovada, sem derrubar o teste
    * (ver core/visual/compararTela.ts). Tabelas e gráficos já vão mascarados.
@@ -35,6 +42,12 @@ type FixturesVerticos = {
 export const test = base.extend<FixturesVerticos>({
   conta: async ({}, use, info) =>
     use(credenciaisDe('verticos', (info.project.metadata?.perfil as string | undefined) ?? PERFIS_VERTICOS.admin)),
+  contaDoLogin: async ({ conta }, use) =>
+    use(
+      temCredenciais('verticos', PERFIS_VERTICOS.gerenteCobranca)
+        ? credenciaisDe('verticos', PERFIS_VERTICOS.gerenteCobranca)
+        : conta,
+    ),
   travaSomenteLeitura: [
     async ({ context }, use, info) => {
       if (info.project.metadata?.somenteLeitura) await bloquearEscritas(context, info);

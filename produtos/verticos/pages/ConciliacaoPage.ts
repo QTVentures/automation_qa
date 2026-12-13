@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { ROTAS } from '../rotas';
 import { TEXTOS } from '../textos';
 import { campoPeloRotulo, rotuloObrigatorio, rotuloOpcional } from './componentes/localizadores';
+import { abrirRota, clicarAte } from './componentes/navegacao';
 
 const { conciliacao } = TEXTOS;
 
@@ -25,15 +26,16 @@ export class ConciliacaoPage {
   }
 
   async abrir(): Promise<void> {
-    await this.page.goto(ROTAS.conciliacao);
+    await abrirRota(this.page, ROTAS.conciliacao);
   }
 
   async escolherContaBancaria(): Promise<void> {
-    await this.opcaoContaBancaria.click();
+    await clicarAte(this.opcaoContaBancaria, this.campoContaBancaria);
   }
 
+  /** Repete o clique se o app ainda não tiver trocado o formulário. */
   async escolherCartao(): Promise<void> {
-    await this.opcaoCartao.click();
+    await clicarAte(this.opcaoCartao, this.campoCartao);
   }
 
   rotuloObrigatorio(texto: string): Locator {

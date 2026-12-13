@@ -14,14 +14,14 @@ test.describe('Login', { tag: ['@regressivo', '@verticos', '@login'] }, () => {
     await expect(loginPage.titulo).toBeVisible();
   });
 
-  test('LOG-001 | Feliz — Login com credenciais válidas leva ao Dashboard', { tag: '@smoke' }, async ({ loginPage, conta, page }) => {
-    await loginPage.entrarCom(conta.email, conta.senha);
+  test('LOG-001 | Feliz — Login com credenciais válidas leva ao Dashboard', { tag: '@smoke' }, async ({ loginPage, contaDoLogin, page }) => {
+    await loginPage.entrarCom(contaDoLogin.email, contaDoLogin.senha);
     await expect(page).toHaveURL(URL_DO_DASHBOARD, { timeout: 20_000 });
     await expect(page.getByRole('heading', { name: dashboard.titulo, exact: true }).first()).toBeVisible();
   });
 
-  test('LOG-002 | Triste — Senha incorreta mostra erro genérico e continua no login', async ({ loginPage, conta, page }) => {
-    await loginPage.entrarCom(conta.email, 'senha-errada-de-teste');
+  test('LOG-002 | Triste — Senha incorreta mostra erro genérico e continua no login', async ({ loginPage, contaDoLogin, page }) => {
+    await loginPage.entrarCom(contaDoLogin.email, 'senha-errada-de-teste');
     // Texto do Figma (QTV-2014): conferir no app. A regra do QTV-1761 pede erro que não diga qual campo errou.
     await expect(loginPage.mensagem(login.credenciaisInvalidas)).toBeVisible();
     await expect(page).toHaveURL(URL_DO_LOGIN);

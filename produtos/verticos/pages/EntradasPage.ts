@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { ROTAS } from '../rotas';
 import { TEXTOS } from '../textos';
 import { GavetaDeLancamento } from './componentes/GavetaDeLancamento';
+import { abrirRota, clicarAte } from './componentes/navegacao';
 
 /** Financeiro > Entradas (/cadastro-receita). */
 export class EntradasPage {
@@ -14,10 +15,11 @@ export class EntradasPage {
   }
 
   async abrir(): Promise<void> {
-    await this.page.goto(ROTAS.entradas);
+    await abrirRota(this.page, ROTAS.entradas);
   }
 
+  /** Abre a gaveta de criação; repete o clique se o app ainda não tiver respondido. */
   async abrirCriacao(): Promise<void> {
-    await this.botaoCriar.click();
+    await clicarAte(this.botaoCriar, this.gaveta.abaInformacoes.or(this.page.getByRole('dialog')).first());
   }
 }

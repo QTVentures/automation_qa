@@ -24,15 +24,15 @@ export function campoPeloRotulo(raiz: Page | Locator, texto: string): Locator {
 }
 
 /**
- * Aba pelo nome. O app não diz se usa role="tab" ou botões; aceita os dois
- * (pendência: pedir data-testid ou role="tab" nas abas).
+ * Aba pelo nome: role="tab" (Dashboard e Cobranças usam) ou, na falta, um
+ * botão fora do menu lateral. Na 1ª execução, o botão "Financeiro" do menu
+ * vinha antes da aba "Financeiro" do Dashboard e era clicado no lugar dela.
  */
 export function abaPeloNome(raiz: Page | Locator, nome: string | RegExp): Locator {
   const exato = typeof nome === 'string';
-  return raiz
-    .getByRole('tab', { name: nome, exact: exato })
-    .or(raiz.getByRole('button', { name: nome, exact: exato }))
-    .first();
+  const texto = typeof nome === 'string' ? new RegExp(`^\\s*${escapar(nome)}\\s*$`) : nome;
+  const botaoForaDoMenu = raiz.locator('button:not(nav *):not(aside *):not([role="navigation"] *)').filter({ hasText: texto });
+  return raiz.getByRole('tab', { name: nome, exact: exato }).or(botaoForaDoMenu).first();
 }
 
 /** Toggle (switch ou checkbox) pelo nome acessível. */

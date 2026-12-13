@@ -3,6 +3,7 @@ import { ROTAS } from '../rotas';
 import { TEXTOS } from '../textos';
 import { GavetaDeLancamento } from './componentes/GavetaDeLancamento';
 import { togglePeloNome } from './componentes/localizadores';
+import { abrirRota, clicarAte } from './componentes/navegacao';
 
 const { saidas, rateio } = TEXTOS;
 
@@ -25,11 +26,12 @@ export class SaidasPage {
   }
 
   async abrir(): Promise<void> {
-    await this.page.goto(ROTAS.saidas);
+    await abrirRota(this.page, ROTAS.saidas);
   }
 
+  /** Abre a gaveta de criação; repete o clique se o app ainda não tiver respondido. */
   async abrirCriacao(): Promise<void> {
-    await this.botaoCriar.click();
+    await clicarAte(this.botaoCriar, this.gaveta.abaInformacoes.or(this.page.getByRole('dialog')).first());
   }
 
   async habilitarRateio(): Promise<void> {

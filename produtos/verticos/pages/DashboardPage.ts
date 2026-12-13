@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { ROTAS } from '../rotas';
 import { TEXTOS } from '../textos';
 import { abaPeloNome } from './componentes/localizadores';
+import { abrirRota } from './componentes/navegacao';
 
 const { dashboard } = TEXTOS;
 
@@ -14,11 +15,16 @@ export class DashboardPage {
 
   constructor(private readonly page: Page) {
     this.titulo = page.getByRole('heading', { name: dashboard.titulo, exact: true }).first();
-    this.seletorDeMoeda = page.getByRole('button', { name: new RegExp(dashboard.moedaPadrao) }).first();
+    // No app é um combobox (1ª execução, 13/12); o botão fica como alternativa.
+    this.seletorDeMoeda = page
+      .getByRole('combobox')
+      .filter({ hasText: dashboard.moedaPadrao })
+      .or(page.getByRole('button', { name: new RegExp(dashboard.moedaPadrao) }))
+      .first();
   }
 
   async abrir(): Promise<void> {
-    await this.page.goto(ROTAS.dashboard);
+    await abrirRota(this.page, ROTAS.dashboard);
   }
 
   aba(aba: AbaDoDashboard): Locator {

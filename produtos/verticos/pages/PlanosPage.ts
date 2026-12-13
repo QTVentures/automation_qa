@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { ROTAS } from '../rotas';
 import { TEXTOS } from '../textos';
 import { coresDe, type CoresDoElemento } from './componentes/cores';
+import { abrirRota } from './componentes/navegacao';
 
 const { planos } = TEXTOS;
 
@@ -16,7 +17,7 @@ export class PlanosPage {
   }
 
   async abrir(): Promise<void> {
-    await this.page.goto(ROTAS.planos);
+    await abrirRota(this.page, ROTAS.planos);
   }
 
   async coresDoBadge(badge: Locator): Promise<CoresDoElemento> {
