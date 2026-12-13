@@ -1,5 +1,8 @@
 import { test as base, expect } from '@playwright/test';
 import { credenciaisDe, type Credenciais } from '../../core/config/credenciais';
+import { bloquearEscritas } from '../../core/http/somenteLeitura';
+import { compararTela, type OpcoesDeComparacao } from '../../core/visual/compararTela';
+import { areasDinamicas } from './pages/componentes/areasDinamicas';
 import { PERFIS_VERTICOS } from './produto';
 import { CobrancasPage } from './pages/CobrancasPage';
 import { ConciliacaoPage } from './pages/ConciliacaoPage';
@@ -10,8 +13,15 @@ import { PlanosPage } from './pages/PlanosPage';
 import { SaidasPage } from './pages/SaidasPage';
 
 type FixturesVerticos = {
-  /** Conta de teste do .env (VERTICOS_PADRAO_*), a mesma da sessão salva. */
+  /** Conta do perfil do projeto (ADMIN no dev, ADMIN_PROD em produção), a mesma da sessão salva. */
   conta: Credenciais;
+  /**
+   * Compara a tela com a referência aprovada, sem derrubar o teste
+   * (ver core/visual/compararTela.ts). Tabelas e gráficos já vão mascarados.
+   */
+  compararTela: (nome: string, opcoes?: OpcoesDeComparacao) => Promise<void>;
+  /** Liga sozinho: no projeto somente leitura (produção), bloqueia toda escrita. */
+  travaSomenteLeitura: void;
   cobrancasPage: CobrancasPage;
   conciliacaoPage: ConciliacaoPage;
   dashboardPage: DashboardPage;
@@ -23,7 +33,19 @@ type FixturesVerticos = {
 
 /** Specs da Verticos: já começam logadas (sessão do projeto) e recebem as páginas prontas. */
 export const test = base.extend<FixturesVerticos>({
-  conta: async ({}, use) => use(credenciaisDe('verticos', PERFIS_VERTICOS.admin)),
+  conta: async ({}, use, info) =>
+    use(credenciaisDe('verticos', (info.project.metadata?.perfil as string | undefined) ?? PERFIS_VERTICOS.admin)),
+  travaSomenteLeitura: [
+    async ({ context }, use, info) => {
+      if (info.project.metadata?.somenteLeitura) await bloquearEscritas(context, info);
+      await use();
+    },
+    { auto: true },
+  ],
+  compararTela: async ({ page }, use) =>
+    use((nome, opcoes = {}) =>
+      compararTela(page, nome, { ...opcoes, mascarar: [...areasDinamicas(page), ...(opcoes.mascarar ?? [])] }),
+    ),
   cobrancasPage: async ({ page }, use) => use(new CobrancasPage(page)),
   conciliacaoPage: async ({ page }, use) => use(new ConciliacaoPage(page)),
   dashboardPage: async ({ page }, use) => use(new DashboardPage(page)),

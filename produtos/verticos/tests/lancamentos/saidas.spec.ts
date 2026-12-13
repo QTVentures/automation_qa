@@ -7,14 +7,14 @@ const { saidas, lancamento } = TEXTOS;
  * Saídas: validação do formulário e do rateio sem salvar (plano: SAI-001,
  * SAI-005; spec de rateio QTV-1858). Nada é salvo: o teste nunca passa da primeira etapa.
  */
-test.describe('Saídas', { tag: ['@regressivo', '@verticos', '@saidas'] }, () => {
+test.describe('Saídas', { tag: ['@regressivo', '@verticos', '@saidas', '@producao'] }, () => {
   test.beforeEach(async ({ saidasPage }) => {
     await saidasPage.abrir();
     await saidasPage.abrirCriacao();
     await expect(saidasPage.gaveta.aba(lancamento.abaInformacoes)).toBeVisible();
   });
 
-  test('SAI-001 | Triste — Obrigatórios marcados com * e vazios não deixam avançar', async ({ saidasPage }) => {
+  test('SAI-001 | Triste — Obrigatórios marcados com * e vazios não deixam avançar', async ({ saidasPage, compararTela }) => {
     const { gaveta } = saidasPage;
 
     for (const rotulo of [saidas.campoNome, lancamento.campoEmpresa, lancamento.campoCompetencia, saidas.campoTipo, saidas.campoCategoria]) {
@@ -23,6 +23,8 @@ test.describe('Saídas', { tag: ['@regressivo', '@verticos', '@saidas'] }, () =>
     for (const rotulo of [lancamento.campoCentroDeCusto, lancamento.campoCodigoDeReferencia]) {
       await expect(gaveta.rotuloOpcional(rotulo), `"${rotulo}" é opcional`).toBeVisible();
     }
+
+    await compararTela('saidas-formulario-novo');
 
     await gaveta.avancar();
 

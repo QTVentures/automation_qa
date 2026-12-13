@@ -197,6 +197,9 @@ VERTICOS_ADMIN_SENHA=
 VERTICOS_ADMIN_TOTP_SECRET=                      # opcional, só se a conta tiver 2FA
 VERTICOS_GERENTE_COBRANCA_EMAIL=                 # perfil Gerente de Cobrança
 VERTICOS_GERENTE_COBRANCA_SENHA=
+VERTICOS_BASE_URL_PROD=https://v2.verticosys.com  # regressivo de produção (sob demanda)
+VERTICOS_ADMIN_PROD_EMAIL=
+VERTICOS_ADMIN_PROD_SENHA=
 ```
 
 Perfis com conta de teste: `ADMIN` (usado pela suíte) e `GERENTE_COBRANCA` (reservado para os testes de permissão da próxima leva), declarados em `PERFIS_VERTICOS` no `produto.ts`. Sem as variáveis, o projeto `verticos` é pulado com aviso. No CI, cadastre os secrets `VERTICOS_ADMIN_EMAIL`, `VERTICOS_ADMIN_SENHA` (e `VERTICOS_ADMIN_TOTP_SECRET`, se houver) e, se quiser outro ambiente, a variável `VERTICOS_BASE_URL`. A conta precisa ver as quatro abas do Dashboard (perfil Admin, QTV-2015) e o menu Plataforma.
@@ -219,6 +222,42 @@ Perfis com conta de teste: `ADMIN` (usado pela suíte) e `GERENTE_COBRANCA` (res
 | TRV-007 (logado sem permissão), DSH-015, HDR-001, ACE-* | QTV-2015 | — | Próxima leva: um usuário por perfil |
 
 Nenhum teste está em `test.fail`: todos os cards de regressão usados (QTV-1779, 1782, 1821, 2267 e os demais do QTV-1777) estão concluídos.
+
+### Regressivo em produção (sob demanda)
+
+```bash
+npm run test:verticos:prod
+```
+
+Roda contra `VERTICOS_BASE_URL_PROD` (padrão `https://v2.verticosys.com`) com a conta `VERTICOS_ADMIN_PROD_EMAIL` / `VERTICOS_ADMIN_PROD_SENHA` (perfil `ADMIN_PROD`), no projeto `verticos-prod`. Três travas:
+
+- **Só sob demanda**: o projeto só existe com `RODAR_PRODUCAO=1`, que o script já define. `npm test`, `npm run test:verticos` e o CI noturno nunca rodam produção.
+- **Só testes marcados com `@producao`**: leitura, navegação e validação de formulário. Ficam de fora o LOG-001 (o login já é testado pelo setup) e o LOG-002 (erra a senha e pode bloquear a conta de produção).
+- **Somente leitura no navegador**: depois do login, todo POST/PUT/PATCH/DELETE é abortado antes de sair da máquina (`core/http/somenteLeitura.ts`). Cada bloqueio aparece no relatório visual, em "Escritas bloqueadas". Teste que precise gravar só entra em produção com autorização do time.
+
+| Caso | Spec |
+| -- | -- |
+| LOG-003, TRV-007 (12 rotas), DSH-001, DSH-002, COB-001, CON-001, CON-004, ENT-006, SAI-001, SAI-005, FAT-003 | os mesmos specs do dev, filtrados por `@producao` |
+
+### Comparação visual: erro x tela nova
+
+Algumas telas tiram uma foto e comparam com a referência aprovada (`compararTela('nome')`, fixture da Verticos; implementação em `core/visual/compararTela.ts`). A diferença visual **não derruba o teste**: o teste julga o funcionamento pelas asserções, e a foto só responde "a tela mudou?". Ao fim de toda execução sai o `relatorio-visual/index.html` (abrir com `npm run visual:relatorio`), com quatro grupos:
+
+| Grupo | Quer dizer | O que fazer |
+| -- | -- | -- |
+| **Erro** (vermelho) | o teste falhou | investigar como bug ou ajuste de seletor; traz o erro e a tela da falha |
+| **Tela mudou** (laranja) | o teste passou, mas a tela está diferente | comparar referência, atual e diferença lado a lado; se é novidade esperada, aprovar; se não era para mudar, abrir bug de regressão visual |
+| **Referência criada** (azul) | primeira foto daquela tela | conferir e fazer commit da pasta `*-snapshots` |
+| **Sem diferença** (verde) | passou e a tela bate | nada |
+
+Para aprovar uma mudança esperada (a foto atual vira a nova referência):
+
+```bash
+npm run visual:aprovar -- --project=verticos        # dev
+RODAR_PRODUCAO=1 npm run visual:aprovar -- --project=verticos-prod   # produção
+```
+
+Textos com números (valores, datas, contadores) ficam invisíveis na foto, sem mudar de tamanho, e tabelas, gráficos e avatar ficam mascarados (`pages/componentes/areasDinamicas.ts`): a comparação pega layout, rótulos e componentes, não o dado do dia. As referências são separadas por projeto (dev e produção) e por sistema (Mac e CI). Telas comparadas: login com campos vazios (LOG-003), Dashboard Gestão (DSH-001), Cobranças por cliente (COB-001), Conciliação (CON-001) e os formulários novos de Entradas (ENT-006) e Saídas (SAI-001).
 
 ### Pendências da Verticos
 

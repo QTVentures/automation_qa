@@ -6,13 +6,13 @@ import { TEXTOS } from '../../textos';
 const { dashboard } = TEXTOS;
 
 /** Dashboard unificado (plano: DSH-001, DSH-002; VTC-18; spec QTV-1787). */
-test.describe('Dashboard', { tag: ['@regressivo', '@verticos', '@dashboard'] }, () => {
+test.describe('Dashboard', { tag: ['@regressivo', '@verticos', '@dashboard', '@producao'] }, () => {
   test.beforeEach(async ({ dashboardPage }) => {
     await dashboardPage.abrir();
     await expect(dashboardPage.titulo).toBeVisible();
   });
 
-  test('DSH-001 | Feliz — Abre na aba Gestão com o período do mês corrente', { tag: '@smoke' }, async ({ dashboardPage }) => {
+  test('DSH-001 | Feliz — Abre na aba Gestão com o período do mês corrente', { tag: '@smoke' }, async ({ dashboardPage, compararTela }) => {
     for (const kpi of dashboard.kpisDaGestao) {
       await expect(dashboardPage.kpi(kpi)).toBeVisible();
     }
@@ -21,6 +21,7 @@ test.describe('Dashboard', { tag: ['@regressivo', '@verticos', '@dashboard'] }, 
     // Só depois de ver a Gestão: os KPIs das outras abas não estão na tela.
     await expect(dashboardPage.kpiDaAba('comercial')).toBeHidden();
     await expect(dashboardPage.kpiDaAba('operacional')).toBeHidden();
+    await compararTela('dashboard-gestao');
   });
 
   test('DSH-002 | Feliz — Trocar de aba atualiza os KPIs sem recarregar a página', async ({ dashboardPage }) => {

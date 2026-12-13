@@ -23,7 +23,7 @@ const ROTAS_PROTEGIDAS = [
   ROTAS.usuarios,
 ] as const;
 
-test.describe('Acesso sem login', { tag: ['@regressivo', '@verticos', '@seguranca'] }, () => {
+test.describe('Acesso sem login', { tag: ['@regressivo', '@verticos', '@seguranca', '@producao'] }, () => {
   test.use({ storageState: SEM_SESSAO });
 
   for (const rota of ROTAS_PROTEGIDAS) {

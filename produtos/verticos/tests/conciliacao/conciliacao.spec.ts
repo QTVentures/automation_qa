@@ -8,13 +8,13 @@ const { conciliacao } = TEXTOS;
  * spec QTV-578; regressões QTV-1779 e QTV-2267, concluídas).
  * Nada é enviado: os testes só olham o formulário.
  */
-test.describe('Conciliação bancária', { tag: ['@regressivo', '@verticos', '@conciliacao'] }, () => {
+test.describe('Conciliação bancária', { tag: ['@regressivo', '@verticos', '@conciliacao', '@producao'] }, () => {
   test.beforeEach(async ({ conciliacaoPage }) => {
     await conciliacaoPage.abrir();
     await expect(conciliacaoPage.titulo).toBeVisible();
   });
 
-  test('CON-001 | Feliz — Escolher o tipo: Conta Bancária ou Cartão de Crédito', { tag: '@smoke' }, async ({ conciliacaoPage }) => {
+  test('CON-001 | Feliz — Escolher o tipo: Conta Bancária ou Cartão de Crédito', { tag: '@smoke' }, async ({ conciliacaoPage, compararTela }) => {
     await expect(conciliacaoPage.opcaoContaBancaria).toBeVisible();
     await expect(conciliacaoPage.opcaoCartao).toBeVisible();
 
@@ -29,6 +29,8 @@ test.describe('Conciliação bancária', { tag: ['@regressivo', '@verticos', '@c
       await expect(conciliacaoPage.campoContaBancaria).toBeVisible();
       await expect(conciliacaoPage.campoCartao).toBeHidden();
     });
+
+    await compararTela('conciliacao-conta-bancaria');
   });
 
   test('CON-004 | Triste — Campos obrigatórios sinalizados com * no formulário de importação', async ({ conciliacaoPage }) => {

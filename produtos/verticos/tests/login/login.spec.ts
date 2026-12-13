@@ -27,11 +27,12 @@ test.describe('Login', { tag: ['@regressivo', '@verticos', '@login'] }, () => {
     await expect(page).toHaveURL(URL_DO_LOGIN);
   });
 
-  test('LOG-003 | Triste — Campos vazios mostram as validações e não entram', async ({ loginPage, page }) => {
+  test('LOG-003 | Triste — Campos vazios mostram as validações e não entram', { tag: '@producao' }, async ({ loginPage, page, compararTela }) => {
     await loginPage.botaoEntrar.click();
     // Textos do Figma (QTV-2014): conferir no app.
     await expect(loginPage.mensagem(login.informeEmail)).toBeVisible();
     await expect(loginPage.mensagem(login.informeSenha)).toBeVisible();
     await expect(page).toHaveURL(URL_DO_LOGIN);
+    await compararTela('login-campos-vazios');
   });
 });
